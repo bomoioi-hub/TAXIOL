@@ -1,2 +1,99 @@
 @import 'bootstrap/dist/css/bootstrap.min.css';
 @import 'bootstrap-icons/font/bootstrap-icons.css';
+/* Layout administrator */
+.admin-body {
+    background: var(--taxiol-bg);
+}
+
+.admin-sidebar {
+    width: 260px;
+    min-height: 100vh;
+    position: sticky;
+    top: 0;
+    background: var(--taxiol-navy);
+    padding: 1.25rem 1rem;
+}
+
+.admin-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.2rem;
+    text-decoration: none;
+    margin-bottom: 1.5rem;
+}
+
+.admin-brand:hover {
+    color: #fff;
+}
+
+.admin-link {
+    display: block;
+    color: rgba(255, 255, 255, 0.75);
+    border-radius: 10px;
+    padding: 0.6rem 0.8rem;
+    font-weight: 500;
+    text-decoration: none;
+    margin-bottom: 0.25rem;
+}
+
+.admin-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.admin-link.active {
+    color: var(--taxiol-black);
+    background: linear-gradient(135deg, var(--taxiol-yellow), var(--taxiol-orange));
+    font-weight: 700;
+}
+
+.admin-main {
+    min-width: 0;
+}
+
+.admin-topbar {
+    height: 64px;
+    background: #fff;
+    border-bottom: 1px solid var(--taxiol-border);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+
+.admin-offcanvas {
+    background: var(--taxiol-navy);
+    color: #fff;
+}
+
+.admin-offcanvas .offcanvas-header h2 {
+    color: #fff;
+}
+
+.admin-offcanvas .btn-close {
+    filter: invert(1);
+}
+
+.table-admin th {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--taxiol-muted);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.metric-value {
+    font-size: 1.6rem;
+    font-weight: 800;
+}
+
+@media (max-width: 991.98px) {
+    .admin-topbar {
+        height: auto;
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+    }
+}
