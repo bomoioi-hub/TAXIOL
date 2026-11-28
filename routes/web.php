@@ -3,6 +3,9 @@
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\PricingRuleController;
+use App\Http\Controllers\Admin\PromotionController;
+use App\Http\Controllers\Admin\StatsSettingsController;
+use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VehicleCategoryController;
 use App\Http\Controllers\Auth\LoginController;
@@ -77,10 +80,35 @@ Route::middleware(['auth', 'verified'])->group(function () {
                     Route::delete('/{rule}', [PricingRuleController::class, 'destroy'])->name('destroy');
                 });
 
-            Route::middleware('permission:settings.manage')
-                ->prefix('audit')->name('audit.')
+            Route::middleware('permission:promotions.manage')
+                ->prefix('promo')->name('promotions.')
                 ->group(function () {
-                    Route::get('/', [AuditLogController::class, 'index'])->name('index');
+                    Route::get('/', [PromotionController::class, 'index'])->name('index');
+                    Route::get('/tambah', [PromotionController::class, 'create'])->name('create');
+                    Route::post('/', [PromotionController::class, 'store'])->name('store');
+                    Route::get('/{promotion}/ubah', [PromotionController::class, 'edit'])->name('edit');
+                    Route::put('/{promotion}', [PromotionController::class, 'update'])->name('update');
+                });
+
+            Route::middleware('permission:reviews.manage')
+                ->prefix('testimoni')->name('testimonials.')
+                ->group(function () {
+                    Route::get('/', [TestimonialController::class, 'index'])->name('index');
+                    Route::get('/tambah', [TestimonialController::class, 'create'])->name('create');
+                    Route::post('/', [TestimonialController::class, 'store'])->name('store');
+                    Route::get('/{testimonial}/ubah', [TestimonialController::class, 'edit'])->name('edit');
+                    Route::put('/{testimonial}', [TestimonialController::class, 'update'])->name('update');
+                    Route::delete('/{testimonial}', [TestimonialController::class, 'destroy'])->name('destroy');
+                });
+
+            Route::middleware('permission:settings.manage')
+                ->group(function () {
+                    Route::get('/audit', [AuditLogController::class, 'index'])->name('audit.index');
+
+                    Route::prefix('pengaturan')->name('settings.')->group(function () {
+                        Route::get('/statistik', [StatsSettingsController::class, 'edit'])->name('stats.edit');
+                        Route::put('/statistik', [StatsSettingsController::class, 'update'])->name('stats.update');
+                    });
                 });
         });
 
