@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 class Testimonial extends Model
 {
     protected $fillable = [
-        'customer_name', 'avatar_path', 'rating', 'content', 'reviewed_on', 'is_published', 'sort_order',
+        'customer_name', 'avatar_path', 'rating', 'content', 'reviewed_on',
+        'is_published', 'consent_at', 'sort_order',
     ];
 
     protected function casts(): array
@@ -17,6 +18,7 @@ class Testimonial extends Model
             'rating' => 'integer',
             'reviewed_on' => 'date',
             'is_published' => 'boolean',
+            'consent_at' => 'datetime',
             'sort_order' => 'integer',
         ];
     }
