@@ -4,10 +4,13 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LandingController;
 use Illuminate\Support\Facades\Route;
 
-// Sementara; landing page dibuat pada tahap berikutnya.
-Route::redirect('/', '/login');
+Route::get('/', [LandingController::class, 'index'])->name('home');
+Route::post('/pesan', [LandingController::class, 'search'])
+    ->middleware('throttle:20,1')
+    ->name('booking.search');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
