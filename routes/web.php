@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\PricingRuleController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\VehicleCategoryController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\VerificationController;
@@ -40,8 +45,43 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('role:super_admin,admin_operator')
         ->prefix('admin')->name('admin.')
         ->group(function () {
-            Route::view('/dashboard', 'roles.dashboard', ['title' => 'Dashboard Administrator'])
+            Route::get('/dashboard', [AdminDashboardController::class, 'index'])
+                ->middleware('permission:dashboard.view')
                 ->name('dashboard');
+
+            Route::middleware('permission:users.manage')
+                ->prefix('pengguna')->name('users.')
+                ->group(function () {
+                    Route::get('/', [AdminUserController::class, 'index'])->name('index');
+                    Route::get('/{user}/ubah', [AdminUserController::class, 'edit'])->name('edit');
+                    Route::put('/{user}', [AdminUserController::class, 'update'])->name('update');
+                });
+
+            Route::middleware('permission:categories.manage')
+                ->prefix('kategori-armada')->name('categories.')
+                ->group(function () {
+                    Route::get('/', [VehicleCategoryController::class, 'index'])->name('index');
+                    Route::get('/tambah', [VehicleCategoryController::class, 'create'])->name('create');
+                    Route::post('/', [VehicleCategoryController::class, 'store'])->name('store');
+                    Route::get('/{category}/ubah', [VehicleCategoryController::class, 'edit'])->name('edit');
+                    Route::put('/{category}', [VehicleCategoryController::class, 'update'])->name('update');
+                });
+
+            Route::middleware('permission:pricing.manage')
+                ->prefix('tarif')->name('pricing.')
+                ->group(function () {
+                    Route::get('/', [PricingRuleController::class, 'index'])->name('index');
+                    Route::post('/', [PricingRuleController::class, 'store'])->name('store');
+                    Route::get('/{rule}/ubah', [PricingRuleController::class, 'edit'])->name('edit');
+                    Route::put('/{rule}', [PricingRuleController::class, 'update'])->name('update');
+                    Route::delete('/{rule}', [PricingRuleController::class, 'destroy'])->name('destroy');
+                });
+
+            Route::middleware('permission:settings.manage')
+                ->prefix('audit')->name('audit.')
+                ->group(function () {
+                    Route::get('/', [AuditLogController::class, 'index'])->name('index');
+                });
         });
 
     Route::middleware('role:passenger')
