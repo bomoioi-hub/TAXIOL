@@ -10,15 +10,20 @@ return new class extends Migration
     {
         Schema::create('booking_offers', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('booking_id')->constrained('bookings')->restrictOnDelete();
-            $table->foreignId('driver_user_id')->constrained('users')->restrictOnDelete();
+            $table->unsignedBigInteger('booking_id');
+            $table->unsignedBigInteger('driver_user_id');
             $table->enum('status', ['offered', 'accepted', 'rejected', 'expired']);
             $table->timestamp('offered_at');
             $table->timestamp('expires_at')->index();
             $table->timestamp('responded_at')->nullable();
             $table->timestamps();
 
-            $table->unique(['booking_id', 'driver_user_id']);
+            $table->foreign('booking_id', 'booking_offers_booking_fk')
+                ->references('id')->on('bookings')->restrictOnDelete();
+            $table->foreign('driver_user_id', 'booking_offers_driver_fk')
+                ->references('id')->on('users')->restrictOnDelete();
+
+            $table->unique(['booking_id', 'driver_user_id'], 'booking_offers_booking_driver_unique');
         });
     }
 
