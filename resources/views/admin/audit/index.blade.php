@@ -38,15 +38,21 @@
                         <td><code>{{ $log->action }}</code></td>
                         <td class="small">
                             {{ $log->subject_type ?? '—' }}
-                            @if ($log->subject_id) #{{ $log->subject_id }} @endif
+                            @if ($log->subject_id)
+                                #{{ $log->subject_id }}
+                            @endif
                         </td>
                         <td class="small">{{ $log->ip_address ?? '—' }}</td>
                         <td class="pe-4">
                             @if ($log->old_values || $log->new_values)
                                 <details>
                                     <summary class="small">Lihat detail</summary>
-                                    <pre class="small bg-light p-2 rounded mt-2 mb-0">@if ($log->old_values)Sebelum: {{ json_encode($log->old_values, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}
-@endif@if ($log->new_values)Sesudah: {{ json_encode($log->new_values, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}@endif</pre>
+                                    @if ($log->old_values)
+                                        <pre class="small bg-light p-2 rounded mt-2 mb-0">Sebelum: {{ json_encode($log->old_values, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}</pre>
+                                    @endif
+                                    @if ($log->new_values)
+                                        <pre class="small bg-light p-2 rounded mt-2 mb-0">Sesudah: {{ json_encode($log->new_values, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}</pre>
+                                    @endif
                                 </details>
                             @else
                                 <span class="small text-secondary">—</span>
