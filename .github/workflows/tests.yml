@@ -1,0 +1,59 @@
+name: tests
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: taxiol_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Ambil file TAXIOL dari repositori
+        uses: actions/checkout@v4
+        with:
+          path: src
+
+      - name: Siapkan PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, xml, curl, zip, bcmath, intl, gd, pdo_mysql
+          coverage: none
+
+      - name: Siapkan Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Buat kerangka Laravel 12 dan timpa dengan file TAXIOL
+        run: |
+          composer create-project laravel/laravel:^12.0 taxiol --no-interaction --prefer-dist
+          rsync -a --exclude='.git' --exclude='.github' src/ taxiol/
+          cd taxiol
+          rm -f tests/Feature/ExampleTest.php tests/Unit/ExampleTest.php
+          npm install
+          npm uninstall tailwindcss @tailwindcss/vite || true
+          npm install bootstrap@5.3 bootstrap-icons chart.js
+          npm run build
+
+      - name: Periksa route dan class
+        working-directory: taxiol
+        run: php artisan route:list
+
+      - name: Jalankan test
+        working-directory: taxiol
+        run: php artisan test
