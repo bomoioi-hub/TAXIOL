@@ -57,6 +57,8 @@ class BookingTest extends TestCase
         $this->passenger = User::factory()->create([
             'role_id' => Role::where('name', 'passenger')->value('id'),
         ]);
+
+        $this->passenger->forceFill(['phone_verified_at' => now(), 'phone' => '6281234567890'])->save();
     }
 
     private function draft(array $overrides = []): array
