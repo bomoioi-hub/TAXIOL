@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\DriverVerificationController;
 use App\Http\Controllers\Admin\PricingRuleController;
 use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\StatsSettingsController;
