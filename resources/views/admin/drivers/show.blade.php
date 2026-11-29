@@ -6,7 +6,6 @@
 @section('content')
 @php
     $docLabels = ['ktp' => 'KTP', 'sim' => 'SIM', 'stnk' => 'STNK', 'vehicle_photo' => 'Foto kendaraan'];
-    $uploaded = $driver->documents->pluck('doc_type')->all();
 @endphp
 
 <div class="row g-4">
