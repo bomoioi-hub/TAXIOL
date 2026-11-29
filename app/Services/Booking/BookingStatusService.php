@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\BookingStatusHistory;
 use App\Models\PromotionUsage;
 use App\Models\User;
+use App\Services\Notifications\NotificationService;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -16,6 +17,8 @@ class BookingTransitionException extends RuntimeException
 
 class BookingStatusService
 {
+    public function __construct(private readonly NotificationService $notifications) {}
+
     /**
      * Mengubah status pesanan. Semua perubahan wajib lewat method ini agar riwayat selalu lengkap.
      *
@@ -31,7 +34,6 @@ class BookingStatusService
         array $attributes = [],
     ): Booking {
         return DB::transaction(function () use ($booking, $to, $actor, $note, $attributes) {
-            // Kunci baris agar dua perubahan status yang bersamaan tidak saling menimpa.
             $locked = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
             $from = $locked->status;
 
@@ -47,7 +49,7 @@ class BookingStatusService
             if ($to === BookingStatus::Cancelled) {
                 $locked->cancelled_at = now();
 
-                // Pembatalan melepas promo, supaya bisa dipakai lagi. Riwayat status tetap tercatat.
+                // Pembatalan melepas promo, supaya bisa dipakai lagi.
                 PromotionUsage::where('booking_id', $locked->id)->delete();
             }
 
@@ -65,14 +67,13 @@ class BookingStatusService
                 'note' => $note,
             ]);
 
+            $this->notifications->forBookingStatus($locked, $to);
+
             return $locked;
         });
     }
 
     /**
-     * Pembatalan oleh penumpang. Kebijakan dicek ulang di dalam kunci, supaya tidak ada celah
-     * ketika pengemudi tiba pada saat yang bersamaan.
-     *
      * @throws BookingTransitionException
      */
     public function cancelByPassenger(Booking $booking, User $passenger, ?string $reason): Booking
