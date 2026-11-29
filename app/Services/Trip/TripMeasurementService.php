@@ -20,11 +20,18 @@ class TripMeasurementService
     public function measure(Booking $booking): ?array
     {
         $driver = Driver::where('user_id', $booking->driver_user_id)->first();
-        $pickupRaw = $booking->histories()
+
+        $pickupHistory = $booking->histories()
             ->where('to_status', BookingStatus::PassengerPickedUp->value)
-            ->value('created_at');
-        $pickupAt = $pickupRaw ? Carbon::parse($pickupRaw) : null;
-        $endAt = $booking->completed_at;
+            ->first();
+
+        $pickupAt = $pickupHistory?->created_at
+            ? Carbon::parse($pickupHistory->created_at)
+            : null;
+
+        $endAt = $booking->completed_at
+            ? Carbon::parse($booking->completed_at)
+            : null;
 
         if (! $driver || ! $pickupAt || ! $endAt) {
             return null;
