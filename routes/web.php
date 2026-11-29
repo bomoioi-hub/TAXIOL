@@ -13,6 +13,8 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\Passenger\BookingController as PassengerBookingController;
+use App\Http\Controllers\Passenger\DashboardController as PassengerDashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
@@ -115,9 +117,27 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('role:passenger')
         ->prefix('penumpang')->name('passenger.')
         ->group(function () {
-            Route::view('/dashboard', 'roles.dashboard', ['title' => 'Dashboard Penumpang'])
-                ->name('dashboard');
+            Route::get('/dashboard', [PassengerDashboardController::class, 'index'])->name('dashboard');
         });
+
+    Route::middleware('role:passenger')->group(function () {
+        Route::middleware('permission:bookings.create')->group(function () {
+            Route::get('/pesan/konfirmasi', [PassengerBookingController::class, 'confirm'])->name('booking.confirm');
+            Route::post('/pesan/konfirmasi', [PassengerBookingController::class, 'store'])
+                ->middleware('throttle:10,1')
+                ->name('booking.store');
+        });
+
+        Route::middleware('permission:bookings.view_own')->group(function () {
+            Route::get('/perjalanan', [PassengerBookingController::class, 'history'])->name('booking.history');
+            Route::get('/perjalanan/{booking}', [PassengerBookingController::class, 'show'])->name('booking.show');
+            Route::get('/perjalanan/{booking}/status', [PassengerBookingController::class, 'status'])->name('booking.status');
+        });
+
+        Route::post('/perjalanan/{booking}/batal', [PassengerBookingController::class, 'cancel'])
+            ->middleware('permission:bookings.cancel_own')
+            ->name('booking.cancel');
+    });
 
     Route::middleware('role:driver')
         ->prefix('driver')->name('driver.')
