@@ -26,8 +26,10 @@ class TripCompletionService
     public function finish(Booking $booking, User $driverUser): Booking
     {
         return DB::transaction(function () use ($booking, $driverUser) {
-            // Status selesai dicatat dulu, karena pengukuran membutuhkan waktu selesai.
-            $completed = $this->statuses->transition($booking, BookingStatus::Completed, $driverUser, 'Perjalanan selesai.');
+            $this->statuses->transition($booking, BookingStatus::Completed, $driverUser, 'Perjalanan selesai.');
+
+            // Dimuat ulang dari database, supaya waktu selesai dan riwayat yang dipakai sama dengan yang tersimpan.
+            $completed = Booking::with('histories')->findOrFail($booking->id);
 
             $measured = $this->measurement->measure($completed);
             $fare = $this->finalFare($completed, $measured);
@@ -37,7 +39,7 @@ class TripCompletionService
                 'duration_actual_min' => $measured['duration_min'] ?? null,
                 'final_fare' => $fare['total'],
                 'fare_breakdown' => $fare['breakdown'],
-                'fare_source' => $measured ? 'actual' : 'estimate',
+                'fare_source' => $measured !== null ? 'actual' : 'estimate',
             ]);
 
             Payment::create([
@@ -89,14 +91,12 @@ class TripCompletionService
     }
 
     /**
-     * Tarif akhir dihitung ulang dengan jarak dan durasi nyata. Jika jejak GPS tidak ada, tarif estimasi dipakai.
-     *
      * @param  array{distance_km: float, duration_min: int}|null  $measured
      * @return array{total: int, breakdown: array<string, mixed>|null}
      */
     private function finalFare(Booking $booking, ?array $measured): array
     {
-        if (! $measured) {
+        if ($measured === null) {
             return ['total' => (int) $booking->estimated_fare, 'breakdown' => $booking->fare_breakdown];
         }
 
