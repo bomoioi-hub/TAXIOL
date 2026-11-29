@@ -17,6 +17,7 @@ use App\Http\Controllers\Driver\OfferController as DriverOfferController;
 use App\Http\Controllers\Driver\RegistrationController as DriverRegistrationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\Otp\PhoneVerificationController;
 use App\Http\Controllers\Passenger\BookingController as PassengerBookingController;
 use App\Http\Controllers\Passenger\DashboardController as PassengerDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +48,17 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:6,1')
         ->name('verification.send');
 });
+
+Route::middleware('auth')
+    ->prefix('verifikasi-wa')->name('otp.')
+    ->group(function () {
+        Route::get('/', [PhoneVerificationController::class, 'create'])->name('create');
+        Route::post('/kirim', [PhoneVerificationController::class, 'store'])
+            ->middleware('throttle:5,1')
+            ->name('store');
+        Route::get('/kode', [PhoneVerificationController::class, 'codeForm'])->name('code');
+        Route::post('/kode', [PhoneVerificationController::class, 'verify'])->name('verify');
+    });
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
