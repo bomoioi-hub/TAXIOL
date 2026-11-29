@@ -90,3 +90,81 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->prefix('tarif')->name('pricing.')
                 ->group(function () {
                     Route::get('/', [PricingRuleController::class, 'index'])->name('index');
+                    Route::post('/', [PricingRuleController::class, 'store'])->name('store');
+                    Route::get('/{rule}/ubah', [PricingRuleController::class, 'edit'])->name('edit');
+                    Route::put('/{rule}', [PricingRuleController::class, 'update'])->name('update');
+                    Route::delete('/{rule}', [PricingRuleController::class, 'destroy'])->name('destroy');
+                });
+
+            Route::middleware('permission:promotions.manage')
+                ->prefix('promo')->name('promotions.')
+                ->group(function () {
+                    Route::get('/', [PromotionController::class, 'index'])->name('index');
+                    Route::get('/tambah', [PromotionController::class, 'create'])->name('create');
+                    Route::post('/', [PromotionController::class, 'store'])->name('store');
+                    Route::get('/{promotion}/ubah', [PromotionController::class, 'edit'])->name('edit');
+                    Route::put('/{promotion}', [PromotionController::class, 'update'])->name('update');
+                });
+
+            Route::middleware('permission:reviews.manage')
+                ->prefix('testimoni')->name('testimonials.')
+                ->group(function () {
+                    Route::get('/', [TestimonialController::class, 'index'])->name('index');
+                    Route::get('/tambah', [TestimonialController::class, 'create'])->name('create');
+                    Route::post('/', [TestimonialController::class, 'store'])->name('store');
+                    Route::get('/{testimonial}/ubah', [TestimonialController::class, 'edit'])->name('edit');
+                    Route::put('/{testimonial}', [TestimonialController::class, 'update'])->name('update');
+                    Route::delete('/{testimonial}', [TestimonialController::class, 'destroy'])->name('destroy');
+                });
+
+            Route::middleware('permission:settings.manage')
+                ->group(function () {
+                    Route::get('/audit', [AuditLogController::class, 'index'])->name('audit.index');
+
+                    Route::prefix('pengaturan')->name('settings.')->group(function () {
+                        Route::get('/statistik', [StatsSettingsController::class, 'edit'])->name('stats.edit');
+                        Route::put('/statistik', [StatsSettingsController::class, 'update'])->name('stats.update');
+                    });
+                });
+        });
+
+    Route::middleware('role:passenger')
+        ->prefix('penumpang')->name('passenger.')
+        ->group(function () {
+            Route::get('/dashboard', [PassengerDashboardController::class, 'index'])->name('dashboard');
+        });
+
+    Route::middleware('role:passenger')->group(function () {
+        Route::middleware('permission:bookings.create')->group(function () {
+            Route::get('/pesan/konfirmasi', [PassengerBookingController::class, 'confirm'])->name('booking.confirm');
+            Route::post('/pesan/konfirmasi', [PassengerBookingController::class, 'store'])
+                ->middleware('throttle:10,1')
+                ->name('booking.store');
+        });
+
+        Route::middleware('permission:bookings.view_own')->group(function () {
+            Route::get('/perjalanan', [PassengerBookingController::class, 'history'])->name('booking.history');
+            Route::get('/perjalanan/{booking}', [PassengerBookingController::class, 'show'])->name('booking.show');
+            Route::get('/perjalanan/{booking}/status', [PassengerBookingController::class, 'status'])->name('booking.status');
+        });
+
+        Route::post('/perjalanan/{booking}/batal', [PassengerBookingController::class, 'cancel'])
+            ->middleware('permission:bookings.cancel_own')
+            ->name('booking.cancel');
+    });
+
+    Route::middleware('role:driver')
+        ->prefix('driver')->name('driver.')
+        ->group(function () {
+            Route::get('/dashboard', [DriverDashboardController::class, 'index'])->name('dashboard');
+            Route::post('/online', [DriverDashboardController::class, 'toggleOnline'])->name('toggle');
+            Route::post('/lokasi', [DriverDashboardController::class, 'location'])->name('location');
+
+            Route::get('/daftar', [DriverRegistrationController::class, 'create'])->name('register');
+            Route::post('/daftar', [DriverRegistrationController::class, 'store'])->name('register.store');
+            Route::post('/dokumen', [DriverRegistrationController::class, 'uploadDocument'])->name('documents.store');
+
+            Route::post('/tawaran/{offer}/terima', [DriverOfferController::class, 'accept'])->name('offers.accept');
+            Route::post('/tawaran/{offer}/tolak', [DriverOfferController::class, 'reject'])->name('offers.reject');
+        });
+});
