@@ -11,6 +11,9 @@ use App\Http\Controllers\Admin\VehicleCategoryController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\VerificationController;
+use App\Http\Controllers\Driver\DashboardController as DriverDashboardController;
+use App\Http\Controllers\Driver\OfferController as DriverOfferController;
+use App\Http\Controllers\Driver\RegistrationController as DriverRegistrationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Passenger\BookingController as PassengerBookingController;
@@ -142,7 +145,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('role:driver')
         ->prefix('driver')->name('driver.')
         ->group(function () {
-            Route::view('/dashboard', 'roles.dashboard', ['title' => 'Dashboard Pengemudi'])
-                ->name('dashboard');
+            Route::get('/dashboard', [DriverDashboardController::class, 'index'])->name('dashboard');
+            Route::post('/online', [DriverDashboardController::class, 'toggleOnline'])->name('toggle');
+            Route::post('/lokasi', [DriverDashboardController::class, 'location'])->name('location');
+
+            Route::get('/daftar', [DriverRegistrationController::class, 'create'])->name('register');
+            Route::post('/daftar', [DriverRegistrationController::class, 'store'])->name('register.store');
+            Route::post('/dokumen', [DriverRegistrationController::class, 'uploadDocument'])->name('documents.store');
+
+            Route::post('/tawaran/{offer}/terima', [DriverOfferController::class, 'accept'])->name('offers.accept');
+            Route::post('/tawaran/{offer}/tolak', [DriverOfferController::class, 'reject'])->name('offers.reject');
         });
 });
