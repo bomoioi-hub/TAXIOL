@@ -20,6 +20,7 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Otp\PhoneVerificationController;
 use App\Http\Controllers\Passenger\BookingController as PassengerBookingController;
 use App\Http\Controllers\Passenger\DashboardController as PassengerDashboardController;
+use App\Http\Middleware\EnsurePhoneVerified;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
@@ -147,7 +148,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         });
 
     Route::middleware('role:passenger')->group(function () {
-        Route::middleware('permission:bookings.create')->group(function () {
+        Route::middleware(['permission:bookings.create', EnsurePhoneVerified::class])->group(function () {
             Route::get('/pesan/konfirmasi', [PassengerBookingController::class, 'confirm'])->name('booking.confirm');
             Route::post('/pesan/konfirmasi', [PassengerBookingController::class, 'store'])
                 ->middleware('throttle:10,1')
