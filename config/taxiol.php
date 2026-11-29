@@ -33,4 +33,45 @@ return [
         'x' => env('TAXIOL_SOCIAL_X'),
         'youtube' => env('TAXIOL_SOCIAL_YOUTUBE'),
     ],
+
+    'booking' => [
+        'min_lead_minutes' => 15,
+        'max_schedule_days' => 30,
+        'max_distance_km' => 300,
+        'draft_ttl_minutes' => 30,
+    ],
+
+    'dispatch' => [
+        'offer_seconds' => 60,
+        'radius_km' => 5,
+        'timeout_minutes' => 10,
+        'scheduled_lead_minutes' => 15,
+        'location_max_age_seconds' => 120,
+        'location_retention_hours' => 24,
+    ],
+
+    'tracking' => [
+        'poll_seconds' => 10,
+    ],
+
+    'trip' => [
+        'max_speed_kmh' => 150,
+        'min_segment_km' => 0.01,
+    ],
+
+    'otp' => [
+        'provider' => env('OTP_PROVIDER', 'log'),
+        'length' => 6,
+        'ttl_minutes' => 5,
+        'max_attempts' => 5,
+        'resend_seconds' => 60,
+
+        'meta_token' => env('META_WA_TOKEN'),
+        'meta_phone_number_id' => env('META_WA_PHONE_NUMBER_ID'),
+        'meta_template' => env('META_WA_OTP_TEMPLATE', 'taxiol_otp'),
+        'meta_language' => env('META_WA_OTP_LANGUAGE', 'id'),
+        'meta_api_version' => env('META_WA_API_VERSION', 'v21.0'),
+
+        'fonnte_token' => env('FONNTE_TOKEN'),
+    ],
 ];
