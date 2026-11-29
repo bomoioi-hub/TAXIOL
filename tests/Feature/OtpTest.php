@@ -37,6 +37,16 @@ class OtpTest extends TestCase
         $this->otp = app(PhoneOtpService::class);
     }
 
+    private function newUnverifiedUser(): User
+    {
+        $user = User::factory()->create();
+
+        // Pastikan keadaan awal benar-benar belum terverifikasi, apa pun isi factory.
+        $user->forceFill(['phone_verified_at' => null, 'phone' => null])->save();
+
+        return $user->fresh();
+    }
+
     private function sentCode(): string
     {
         [$request] = Http::recorded()->last();
@@ -48,7 +58,7 @@ class OtpTest extends TestCase
 
     public function test_request_sends_code_and_stores_only_its_hash(): void
     {
-        $user = User::factory()->create();
+        $user = $this->newUnverifiedUser();
 
         $this->otp->request($user, '0812-3456-7890');
 
@@ -62,7 +72,7 @@ class OtpTest extends TestCase
 
     public function test_second_request_within_cooldown_is_refused(): void
     {
-        $user = User::factory()->create();
+        $user = $this->newUnverifiedUser();
 
         $this->otp->request($user, '081234567890');
 
@@ -73,7 +83,7 @@ class OtpTest extends TestCase
 
     public function test_wrong_code_is_counted_and_user_stays_unverified(): void
     {
-        $user = User::factory()->create();
+        $user = $this->newUnverifiedUser();
         $this->otp->request($user, '081234567890');
 
         try {
@@ -88,7 +98,7 @@ class OtpTest extends TestCase
 
     public function test_correct_code_marks_phone_as_verified(): void
     {
-        $user = User::factory()->create();
+        $user = $this->newUnverifiedUser();
         $this->otp->request($user, '081234567890');
 
         $this->otp->verify($user, $this->sentCode());
