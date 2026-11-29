@@ -7,19 +7,23 @@ use App\Models\Booking;
 use App\Models\Driver;
 use App\Models\DriverLocation;
 use App\Support\Geo;
+use Carbon\Carbon;
 
 class TripMeasurementService
 {
     /**
      * Mengukur jarak dan durasi nyata dari jejak GPS pengemudi.
-     * Mengembalikan null jika data tidak cukup (misalnya lokasi tidak pernah terekam).
+     * Mengembalikan null jika data tidak cukup.
      *
      * @return array{distance_km: float, duration_min: int, points_used: int}|null
      */
     public function measure(Booking $booking): ?array
     {
         $driver = Driver::where('user_id', $booking->driver_user_id)->first();
-        $pickupAt = $booking->histories()->where('to_status', BookingStatus::PassengerPickedUp->value)->value('created_at');
+        $pickupRaw = $booking->histories()
+            ->where('to_status', BookingStatus::PassengerPickedUp->value)
+            ->value('created_at');
+        $pickupAt = $pickupRaw ? Carbon::parse($pickupRaw) : null;
         $endAt = $booking->completed_at;
 
         if (! $driver || ! $pickupAt || ! $endAt) {
@@ -44,7 +48,8 @@ class TripMeasurementService
 
         foreach ($points->slice(1) as $point) {
             $segment = Geo::distanceKm($previous->lat, $previous->lng, $point->lat, $point->lng);
-            $hours = max(0.0001, $point->recorded_at->diffInSeconds($previous->recorded_at) / 3600);
+            $seconds = abs($point->recorded_at->diffInSeconds($previous->recorded_at));
+            $hours = max(0.0001, $seconds / 3600);
 
             // Lompatan GPS yang tidak masuk akal dibuang.
             if ($segment / $hours > $maxSpeed) {
@@ -63,7 +68,7 @@ class TripMeasurementService
 
         return [
             'distance_km' => round($distance, 2),
-            'duration_min' => (int) ceil($pickupAt->diffInSeconds($endAt) / 60),
+            'duration_min' => (int) ceil(abs($pickupAt->diffInSeconds($endAt)) / 60),
             'points_used' => $used,
         ];
     }
