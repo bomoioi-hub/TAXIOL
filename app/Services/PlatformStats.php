@@ -21,7 +21,7 @@ class PlatformStats
             'satisfaction' => $this->satisfaction(),
             'drivers' => $this->override('drivers') !== null
                 ? (int) $this->override('drivers')
-                : $this->count('drivers', fn ($q) => $q->where('is_verified', true)),
+                : $this->count('drivers', fn ($q) => $q->where('verification_status', 'approved')),
             'service_hours' => (string) config('taxiol.service_hours'),
         ];
     }
