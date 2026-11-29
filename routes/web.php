@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DriverVerificationController;
 use App\Http\Controllers\Admin\PricingRuleController;
 use App\Http\Controllers\Admin\PromotionController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\StatsSettingsController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\Driver\DashboardController as DriverDashboardController;
 use App\Http\Controllers\Driver\OfferController as DriverOfferController;
 use App\Http\Controllers\Driver\RegistrationController as DriverRegistrationController;
+use App\Http\Controllers\Driver\TripController as DriverTripController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Otp\PhoneVerificationController;
@@ -133,6 +135,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::middleware('permission:settings.manage')
                 ->group(function () {
                     Route::get('/audit', [AuditLogController::class, 'index'])->name('audit.index');
+                    Route::get('/laporan/pesanan', [ReportController::class, 'bookings'])->name('reports.bookings');
 
                     Route::prefix('pengaturan')->name('settings.')->group(function () {
                         Route::get('/statistik', [StatsSettingsController::class, 'edit'])->name('stats.edit');
@@ -179,5 +182,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::post('/tawaran/{offer}/terima', [DriverOfferController::class, 'accept'])->name('offers.accept');
             Route::post('/tawaran/{offer}/tolak', [DriverOfferController::class, 'reject'])->name('offers.reject');
+
+            Route::get('/perjalanan/{booking}', [DriverTripController::class, 'show'])->name('trip.show');
+            Route::post('/perjalanan/{booking}/tiba', [DriverTripController::class, 'arrive'])->name('trip.arrive');
+            Route::post('/perjalanan/{booking}/jemput', [DriverTripController::class, 'pickup'])->name('trip.pickup');
+            Route::post('/perjalanan/{booking}/mulai', [DriverTripController::class, 'start'])->name('trip.start');
+            Route::post('/perjalanan/{booking}/selesai', [DriverTripController::class, 'finish'])->name('trip.finish');
+            Route::post('/perjalanan/{booking}/tunai', [DriverTripController::class, 'cash'])->name('trip.cash');
         });
 });
