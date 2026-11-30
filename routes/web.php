@@ -1,18 +1,22 @@
 <?php
 
 use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\ComplaintManagementController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DriverVerificationController;
 use App\Http\Controllers\Admin\PricingRuleController;
 use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\ReviewModerationController;
 use App\Http\Controllers\Admin\StatsSettingsController;
+use App\Http\Controllers\Admin\SystemSettingsController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\VehicleCategoryController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\VerificationController;
+use App\Http\Controllers\ComplaintController;
 use App\Http\Controllers\Driver\DashboardController as DriverDashboardController;
 use App\Http\Controllers\Driver\OfferController as DriverOfferController;
 use App\Http\Controllers\Driver\RegistrationController as DriverRegistrationController;
@@ -65,6 +69,9 @@ Route::middleware('auth')
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/aduan/{booking}', [ComplaintController::class, 'create'])->name('complaint.create');
+    Route::post('/aduan/{booking}', [ComplaintController::class, 'store'])->name('complaint.store');
 
     Route::middleware('role:super_admin,admin_operator')
         ->prefix('admin')->name('admin.')
@@ -122,14 +129,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 });
 
             Route::middleware('permission:reviews.manage')
-                ->prefix('testimoni')->name('testimonials.')
                 ->group(function () {
-                    Route::get('/', [TestimonialController::class, 'index'])->name('index');
-                    Route::get('/tambah', [TestimonialController::class, 'create'])->name('create');
-                    Route::post('/', [TestimonialController::class, 'store'])->name('store');
-                    Route::get('/{testimonial}/ubah', [TestimonialController::class, 'edit'])->name('edit');
-                    Route::put('/{testimonial}', [TestimonialController::class, 'update'])->name('update');
-                    Route::delete('/{testimonial}', [TestimonialController::class, 'destroy'])->name('destroy');
+                    Route::prefix('testimoni')->name('testimonials.')
+                        ->group(function () {
+                            Route::get('/', [TestimonialController::class, 'index'])->name('index');
+                            Route::get('/tambah', [TestimonialController::class, 'create'])->name('create');
+                            Route::post('/', [TestimonialController::class, 'store'])->name('store');
+                            Route::get('/{testimonial}/ubah', [TestimonialController::class, 'edit'])->name('edit');
+                            Route::put('/{testimonial}', [TestimonialController::class, 'update'])->name('update');
+                            Route::delete('/{testimonial}', [TestimonialController::class, 'destroy'])->name('destroy');
+                        });
+
+                    Route::prefix('ulasan')->name('reviews.')
+                        ->group(function () {
+                            Route::get('/', [ReviewModerationController::class, 'index'])->name('index');
+                            Route::post('/{review}/sembunyikan', [ReviewModerationController::class, 'hide'])->name('hide');
+                            Route::post('/{review}/tampilkan', [ReviewModerationController::class, 'show'])->name('show');
+                        });
                 });
 
             Route::middleware('permission:settings.manage')
@@ -137,9 +153,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
                     Route::get('/audit', [AuditLogController::class, 'index'])->name('audit.index');
                     Route::get('/laporan/pesanan', [ReportController::class, 'bookings'])->name('reports.bookings');
 
+                    Route::prefix('aduan')->name('complaints.')
+                        ->group(function () {
+                            Route::get('/', [ComplaintManagementController::class, 'index'])->name('index');
+                            Route::put('/{complaint}', [ComplaintManagementController::class, 'update'])->name('update');
+                        });
+
                     Route::prefix('pengaturan')->name('settings.')->group(function () {
                         Route::get('/statistik', [StatsSettingsController::class, 'edit'])->name('stats.edit');
                         Route::put('/statistik', [StatsSettingsController::class, 'update'])->name('stats.update');
+                        Route::get('/sistem', [SystemSettingsController::class, 'edit'])->name('system.edit');
+                        Route::put('/sistem', [SystemSettingsController::class, 'update'])->name('system.update');
                     });
                 });
         });
