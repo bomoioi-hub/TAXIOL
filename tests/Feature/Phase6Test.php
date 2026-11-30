@@ -34,7 +34,7 @@ class Phase6Test extends TestCase
         parent::setUp();
 
         $this->seed(RbacSeeder::class);
-        $this->t0 = Carbon::parse('2026-11-27 10:00:00', 'Asia/Jakarta');
+        $this->t0 = Carbon::parse('2026-11-27 03:00:00', 'UTC');
 
         $this->category = VehicleCategory::create([
             'code' => 'uji_'.Str::lower(Str::random(5)),
