@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\BookingVerification;
 use App\Models\Driver;
+use App\Models\DriverDocument;
 use App\Models\Vehicle;
 use App\Services\Verification\BookingVerificationService;
 use App\Services\Verification\VerificationException;
@@ -31,6 +32,10 @@ class VerificationController extends Controller
             ? Vehicle::with('category')->where('driver_id', $driver->id)->where('is_active', true)->first()
             : null;
 
+        $hasVehiclePhoto = $driver
+            ? DriverDocument::where('driver_id', $driver->id)->where('doc_type', 'vehicle_photo')->exists()
+            : false;
+
         // Hanya status kode yang dikirim ke tampilan, bukan hash-nya.
         $codeActive = $record !== null
             && $record->verification_code_hash !== null
@@ -43,6 +48,7 @@ class VerificationController extends Controller
             'driver' => $driver,
             'vehicle' => $vehicle,
             'codeActive' => $codeActive,
+            'hasVehiclePhoto' => $hasVehiclePhoto,
         ]);
     }
 
@@ -56,7 +62,6 @@ class VerificationController extends Controller
             return back()->withErrors(['code' => $e->getMessage()]);
         }
 
-        // Dikirim sebagai flash, jadi hanya tampil pada halaman berikutnya lalu hilang.
         return redirect()->route('passenger.verification.show', $booking)
             ->with('verification_code', $code)
             ->with('status', 'Kode baru dibuat. Tunjukkan kode ini kepada pengemudi. Kode tidak akan ditampilkan lagi.');
@@ -84,7 +89,6 @@ class VerificationController extends Controller
 
     private function ensureOwner(Request $request, Booking $booking): void
     {
-        // Pesanan milik penumpang lain dijawab 404, supaya keberadaannya tidak bisa ditebak.
         abort_unless((int) $booking->passenger_id === (int) $request->user()->id, 404);
     }
 }
