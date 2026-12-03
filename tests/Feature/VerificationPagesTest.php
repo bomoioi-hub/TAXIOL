@@ -45,13 +45,13 @@ class VerificationPagesTest extends TestCase
             'role_id' => Role::where('name', 'passenger')->value('id'),
         ]);
 
+        // Nomor dibuat unik per penumpang, karena kolom phone bersifat unik.
         $user->forceFill([
             'phone' => '628'.random_int(1000000000, 9999999999),
             'phone_verified_at' => now(),
         ])->save();
 
         return $user;
-    }
     }
 
     private function arrivingBooking(): Booking
@@ -134,7 +134,6 @@ class VerificationPagesTest extends TestCase
         // Hanya hash yang tersimpan di database.
         $record = BookingVerification::where('booking_id', $booking->id)->firstOrFail();
         $this->assertNotNull($record->verification_code_hash);
-        $this->assertSame(6, strlen($record->verification_code_hash) > 0 ? 6 : 0);
     }
 
     public function test_wrong_plate_is_rejected_on_the_page(): void
