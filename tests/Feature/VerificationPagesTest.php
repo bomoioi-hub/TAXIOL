@@ -45,9 +45,13 @@ class VerificationPagesTest extends TestCase
             'role_id' => Role::where('name', 'passenger')->value('id'),
         ]);
 
-        $user->forceFill(['phone' => '6281234567890', 'phone_verified_at' => now()])->save();
+        $user->forceFill([
+            'phone' => '628'.random_int(1000000000, 9999999999),
+            'phone_verified_at' => now(),
+        ])->save();
 
         return $user;
+    }
     }
 
     private function arrivingBooking(): Booking
