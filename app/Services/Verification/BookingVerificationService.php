@@ -17,12 +17,16 @@ class BookingVerificationService
     private const FORBIDDEN = 'Anda tidak berwenang untuk pesanan ini.';
     private const LOCKED = 'Verifikasi dikunci sementara karena terlalu banyak percobaan. Coba lagi nanti.';
 
-    public function __construct(private readonly VerificationCodeGenerator $codes) {}
+    // Ambang deteksi: percobaan gagal dari IP yang sama pada sekian pesanan berbeda dalam jendela waktu.
+    private const SUSPICIOUS_BOOKINGS = 3;
+    private const SUSPICIOUS_WINDOW_MINUTES = 10;
+
+    public function __construct(
+        private readonly VerificationCodeGenerator $codes,
+        private readonly VerificationNotifier $notifier,
+    ) {}
 
     /**
-     * Membuat kode verifikasi untuk pesanan. Kode asli hanya dikembalikan sekali di sini, lalu hanya hash-nya yang disimpan.
-     * Jika pengemudi sudah diganti, proses verifikasi lama direset dan dibuat baru.
-     *
      * @throws VerificationException
      */
     public function issueCode(Booking $booking, ?User $actor = null): string
@@ -101,13 +105,13 @@ class BookingVerificationService
                 'expires_at' => $expiresAt->toIso8601String(),
             ]);
 
+            $this->notifier->codeIssued($locked);
+
             return $code;
         });
     }
 
     /**
-     * Driver memasukkan kode dari penumpang. Berhasil mengubah driver_status menjadi verified.
-     *
      * @throws VerificationException
      */
     public function verifyPassengerByCode(Booking $booking, User $driver, string $code): BookingVerification
@@ -136,9 +140,10 @@ class BookingVerificationService
                 ])->save();
 
                 $this->log($verification, $driver, 'driver', 'code.expired', 'expired');
+                $this->notifier->expired($locked, $driver->id);
                 $failure = 'Kode sudah kedaluwarsa. Minta penumpang membuat kode baru.';
             } elseif (! $this->codes->matches($code, $verification->verification_code_hash)) {
-                $failure = $this->registerFailure($verification, 'driver_status', 'driver', $driver);
+                $failure = $this->registerFailure($locked, $verification, 'driver_status', 'driver', $driver);
             } else {
                 $verification->forceFill([
                     'driver_status' => 'verified',
@@ -150,6 +155,11 @@ class BookingVerificationService
                 ])->save();
 
                 $this->log($verification, $driver, 'driver', 'verified', 'verified');
+                $this->notifier->driverVerifiedPassenger($locked);
+
+                if ($verification->isBothVerified()) {
+                    $this->notifier->bothVerified($locked);
+                }
             }
 
             return $verification->refresh();
@@ -163,8 +173,6 @@ class BookingVerificationService
     }
 
     /**
-     * Penumpang mencocokkan nomor polisi kendaraan yang datang. Berhasil mengubah passenger_status menjadi verified.
-     *
      * @throws VerificationException
      */
     public function verifyDriverByPlate(Booking $booking, User $passenger, string $plate): BookingVerification
@@ -195,8 +203,13 @@ class BookingVerificationService
                 ])->save();
 
                 $this->log($verification, $passenger, 'passenger', 'verified', 'verified');
+                $this->notifier->passengerVerifiedDriver($locked);
+
+                if ($verification->isBothVerified()) {
+                    $this->notifier->bothVerified($locked);
+                }
             } else {
-                $failure = $this->registerFailure($verification, 'passenger_status', 'passenger', $passenger);
+                $failure = $this->registerFailure($locked, $verification, 'passenger_status', 'passenger', $passenger);
             }
 
             return $verification->refresh();
@@ -209,9 +222,6 @@ class BookingVerificationService
         return $result;
     }
 
-    /**
-     * Membatalkan verifikasi saat pesanan dibatalkan atau selesai. Dipanggil dari alur status pesanan.
-     */
     public function invalidateForBooking(Booking $booking, string $reason, ?User $actor = null): void
     {
         DB::transaction(function () use ($booking, $reason, $actor) {
@@ -235,9 +245,6 @@ class BookingVerificationService
         });
     }
 
-    /**
-     * Apakah perjalanan boleh dimulai. Dicek di backend, tidak hanya di tampilan.
-     */
     public function canStartTrip(Booking $booking): bool
     {
         $verification = BookingVerification::where('booking_id', $booking->id)->first();
@@ -252,9 +259,6 @@ class BookingVerificationService
     }
 
     /**
-     * Mengunci pesanan dan verifikasinya dengan urutan tetap (pesanan, lalu verifikasi) agar tidak terjadi deadlock.
-     * Otorisasi dijalankan lebih dulu, sebelum keberadaan verifikasi diperiksa, supaya pihak asing tidak mendapat informasi.
-     *
      * @return array{0: Booking, 1: BookingVerification}
      *
      * @throws VerificationException
@@ -322,10 +326,15 @@ class BookingVerificationService
     }
 
     /**
-     * Mencatat percobaan gagal. Setelah batas tercapai, verifikasi dikunci sementara.
+     * Mencatat percobaan gagal, mengunci bila batas tercapai, dan mendeteksi pola mencurigakan lintas pesanan.
      */
-    private function registerFailure(BookingVerification $verification, string $column, string $role, User $actor): string
-    {
+    private function registerFailure(
+        Booking $booking,
+        BookingVerification $verification,
+        string $column,
+        string $role,
+        User $actor,
+    ): string {
         $max = $this->cfg('max_attempts', 5);
         $verification->attempts = (int) $verification->attempts + 1;
 
@@ -335,6 +344,8 @@ class BookingVerificationService
             $verification->save();
 
             $this->log($verification, $actor, $role, 'attempt.locked', 'failed', ['attempts' => $verification->attempts]);
+            $this->notifier->locked($booking, $actor->id);
+            $this->checkSuspicious($booking, $verification, $actor);
 
             return self::LOCKED;
         }
@@ -343,7 +354,36 @@ class BookingVerificationService
 
         $this->log($verification, $actor, $role, 'attempt.failed', null, ['attempts' => $verification->attempts]);
 
-        return 'Data tidak cocok. Sisa percobaan: '.($max - $verification->attempts).'.';
+        $remaining = $max - $verification->attempts;
+        $message = 'Data tidak cocok. Sisa percobaan: '.$remaining.'.';
+
+        $this->notifier->failed($booking, $actor->id, $message);
+        $this->checkSuspicious($booking, $verification, $actor);
+
+        return $message;
+    }
+
+    /**
+     * Jika percobaan gagal datang dari IP yang sama pada banyak pesanan berbeda dalam jendela waktu,
+     * dicatat sebagai mencurigakan dan pengguna diberi tahu.
+     */
+    private function checkSuspicious(Booking $booking, BookingVerification $verification, User $actor): void
+    {
+        $ip = request()->ip();
+
+        $distinctBookings = BookingVerificationLog::where('ip_address', $ip)
+            ->whereIn('action', ['attempt.failed', 'attempt.locked'])
+            ->where('created_at', '>=', now()->subMinutes(self::SUSPICIOUS_WINDOW_MINUTES))
+            ->distinct()
+            ->count('booking_verification_id');
+
+        if ($distinctBookings >= self::SUSPICIOUS_BOOKINGS) {
+            $this->log($verification, $actor, 'system', 'attempt.suspicious', 'failed', [
+                'distinct_bookings' => $distinctBookings,
+                'window_minutes' => self::SUSPICIOUS_WINDOW_MINUTES,
+            ]);
+            $this->notifier->suspicious($booking, $actor->id);
+        }
     }
 
     private function normalizePlate(string $plate): string
