@@ -9,6 +9,7 @@ use App\Models\BookingVerificationLog;
 use App\Models\Driver;
 use App\Models\User;
 use App\Models\Vehicle;
+use Closure;
 use Illuminate\Support\Facades\DB;
 
 class BookingVerificationService
@@ -114,11 +115,11 @@ class BookingVerificationService
         $failure = null;
 
         $result = DB::transaction(function () use ($booking, $driver, $code, &$failure) {
-            [$locked, $verification] = $this->lockPair($booking);
-
-            if ((int) $driver->id !== (int) $locked->driver_user_id) {
-                throw new VerificationException(self::FORBIDDEN);
-            }
+            [$locked, $verification] = $this->lockPair($booking, function (Booking $b) use ($driver) {
+                if ((int) $driver->id !== (int) $b->driver_user_id) {
+                    throw new VerificationException(self::FORBIDDEN);
+                }
+            });
 
             $this->assertActiveStage($locked);
             $this->assertNotVerified($verification, 'driver_status');
@@ -171,11 +172,11 @@ class BookingVerificationService
         $failure = null;
 
         $result = DB::transaction(function () use ($booking, $passenger, $plate, &$failure) {
-            [$locked, $verification] = $this->lockPair($booking);
-
-            if ((int) $passenger->id !== (int) $locked->passenger_id) {
-                throw new VerificationException(self::FORBIDDEN);
-            }
+            [$locked, $verification] = $this->lockPair($booking, function (Booking $b) use ($passenger) {
+                if ((int) $passenger->id !== (int) $b->passenger_id) {
+                    throw new VerificationException(self::FORBIDDEN);
+                }
+            });
 
             $this->assertActiveStage($locked);
             $this->assertNotVerified($verification, 'passenger_status');
@@ -251,14 +252,19 @@ class BookingVerificationService
     }
 
     /**
+     * Mengunci pesanan dan verifikasinya dengan urutan tetap (pesanan, lalu verifikasi) agar tidak terjadi deadlock.
+     * Otorisasi dijalankan lebih dulu, sebelum keberadaan verifikasi diperiksa, supaya pihak asing tidak mendapat informasi.
+     *
      * @return array{0: Booking, 1: BookingVerification}
      *
      * @throws VerificationException
      */
-    private function lockPair(Booking $booking): array
+    private function lockPair(Booking $booking, Closure $authorize): array
     {
-        // Urutan kunci selalu sama (pesanan, lalu verifikasi) agar tidak terjadi deadlock.
         $locked = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
+
+        $authorize($locked);
+
         $verification = BookingVerification::where('booking_id', $locked->id)->lockForUpdate()->first();
 
         if (! $verification) {
