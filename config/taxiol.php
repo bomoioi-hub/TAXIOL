@@ -59,6 +59,17 @@ return [
         'min_segment_km' => 0.01,
     ],
 
+    // Verifikasi dua arah penumpang dan driver.
+    'verification' => [
+        'code_ttl_minutes' => 15,
+        'max_attempts' => 5,
+        'lock_minutes' => 15,
+        'regenerate_cooldown_seconds' => 60,
+        // Deteksi mencurigakan: percobaan gagal dari IP yang sama pada sekian pesanan berbeda dalam jendela waktu.
+        'suspicious_bookings' => 3,
+        'suspicious_window_minutes' => 10,
+    ],
+
     'otp' => [
         'provider' => env('OTP_PROVIDER', 'log'),
         'length' => 6,
