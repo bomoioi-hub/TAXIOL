@@ -26,6 +26,7 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Otp\PhoneVerificationController;
 use App\Http\Controllers\Passenger\BookingController as PassengerBookingController;
 use App\Http\Controllers\Passenger\DashboardController as PassengerDashboardController;
+use App\Http\Controllers\Passenger\VerificationController as PassengerVerificationController;
 use App\Http\Middleware\EnsurePhoneVerified;
 use Illuminate\Support\Facades\Route;
 
@@ -187,6 +188,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/perjalanan/{booking}', [PassengerBookingController::class, 'show'])->name('booking.show');
             Route::get('/perjalanan/{booking}/status', [PassengerBookingController::class, 'status'])->name('booking.status');
         });
+
+        Route::middleware(['permission:bookings.view_own', EnsurePhoneVerified::class])
+            ->prefix('perjalanan/{booking}/keamanan')->name('passenger.verification.')
+            ->group(function () {
+                Route::get('/', [PassengerVerificationController::class, 'show'])->name('show');
+                Route::post('/kode', [PassengerVerificationController::class, 'issueCode'])
+                    ->middleware('throttle:10,1')
+                    ->name('code');
+                Route::post('/plat', [PassengerVerificationController::class, 'verifyPlate'])
+                    ->middleware('throttle:10,1')
+                    ->name('plate');
+            });
 
         Route::post('/perjalanan/{booking}/batal', [PassengerBookingController::class, 'cancel'])
             ->middleware('permission:bookings.cancel_own')
