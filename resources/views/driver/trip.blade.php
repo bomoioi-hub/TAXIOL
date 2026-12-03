@@ -24,15 +24,18 @@
     @php($status = $booking->status->value)
 
     @if ($status === 'driver_accepted')
-        <form method="POST" action="{{ route('driver.trip.arrive', $booking) }}" class="taxiol-card p-4">
-            @csrf
-            <button type="submit" class="btn btn-taxiol w-100 py-2">Saya sudah tiba di lokasi</button>
-        </form>
+        <div class="taxiol-card p-4 mb-3">
+            <a href="{{ route('driver.verification.show', $booking) }}" class="btn btn-outline-dark w-100 py-2 mb-3">Verifikasi penumpang</a>
+            <form method="POST" action="{{ route('driver.trip.arrive', $booking) }}">
+                @csrf
+                <button type="submit" class="btn btn-taxiol w-100 py-2">Saya sudah tiba di lokasi</button>
+            </form>
+        </div>
     @elseif ($status === 'driver_arriving')
-        <form method="POST" action="{{ route('driver.trip.pickup', $booking) }}" class="taxiol-card p-4">
-            @csrf
-            <button type="submit" class="btn btn-taxiol w-100 py-2">Penumpang sudah naik</button>
-        </form>
+        <div class="taxiol-card p-4 mb-3">
+            <p class="small text-secondary mb-2">Minta kode verifikasi dari penumpang, lalu lanjutkan perjalanan setelah kedua pihak terverifikasi.</p>
+            <a href="{{ route('driver.verification.show', $booking) }}" class="btn btn-taxiol w-100 py-2">Verifikasi penumpang</a>
+        </div>
     @elseif ($status === 'passenger_picked_up')
         <form method="POST" action="{{ route('driver.trip.start', $booking) }}" class="taxiol-card p-4">
             @csrf
