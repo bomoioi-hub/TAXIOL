@@ -26,6 +26,10 @@
         <h2 class="h6 fw-bold mb-3">Pengemudi Anda</h2>
 
         @if ($driver && $vehicle)
+            @if ($hasVehiclePhoto)
+                <img src="{{ route('passenger.verification.photo', $booking) }}" alt="Foto kendaraan"
+                     class="img-fluid rounded mb-3" style="max-height: 220px;">
+            @endif
             <p class="mb-1"><span class="text-secondary">Nama:</span> {{ $driver->user->name }}</p>
             <p class="mb-1"><span class="text-secondary">Kendaraan:</span> {{ $vehicle->make }} {{ $vehicle->model }} ({{ $vehicle->color ?? 'warna tidak dicatat' }})</p>
             <p class="mb-1"><span class="text-secondary">Nomor polisi:</span> <strong>{{ $vehicle->plate_number }}</strong></p>
