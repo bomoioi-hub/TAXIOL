@@ -86,11 +86,11 @@ class BookingStatusService
 
             // Verifikasi tidak berlaku lagi setelah pesanan dibatalkan atau selesai.
             if ($to === BookingStatus::Cancelled) {
-                $this->verification->invalidateForBooking($locked, 'Pesanan dibatalkan.');
+$this->verification->invalidateForBooking($locked, 'Pesanan dibatalkan.', $actor);
             }
 
             if ($to === BookingStatus::Completed) {
-                $this->verification->invalidateForBooking($locked, 'Perjalanan selesai.');
+$this->verification->invalidateForBooking($locked, 'Perjalanan selesai.', $actor);
             }
 
             $this->notifications->forBookingStatus($locked, $to);
