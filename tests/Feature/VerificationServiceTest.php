@@ -59,7 +59,10 @@ class VerificationServiceTest extends TestCase
         ]);
     }
 
-    private function driverUser(string $plate = 'BK 1234 UJI'): User
+    /**
+     * Plat dibuat unik per driver, karena kolom plat di tabel vehicles bersifat unik.
+     */
+    private function driverUser(?string $plate = null): User
     {
         $user = User::factory()->create([
             'role_id' => Role::where('name', 'driver')->value('id'),
@@ -74,7 +77,7 @@ class VerificationServiceTest extends TestCase
         Vehicle::create([
             'driver_id' => $driver->id,
             'category_id' => $this->category->id,
-            'plate_number' => $plate,
+            'plate_number' => $plate ?? 'BK '.random_int(1000, 9999).' '.strtoupper(Str::random(3)),
             'make' => 'Toyota',
             'model' => 'Avanza',
             'year' => 2020,
@@ -101,6 +104,16 @@ class VerificationServiceTest extends TestCase
             'discount_amount' => 0,
             'status' => BookingStatus::DriverArriving,
         ]);
+    }
+
+    /**
+     * Plat kendaraan milik driver yang ditugaskan pada pesanan.
+     */
+    private function plateOf(Booking $booking): string
+    {
+        $driverId = Driver::where('user_id', $booking->driver_user_id)->value('id');
+
+        return Vehicle::where('driver_id', $driverId)->value('plate_number');
     }
 
     private function wrongCode(string $code): string
@@ -139,7 +152,6 @@ class VerificationServiceTest extends TestCase
         $this->assertNotSame($code, $record->verification_code_hash);
         $this->assertTrue(Hash::check($code, $record->verification_code_hash));
 
-        // Hash tidak ikut keluar lewat serialisasi, dan kode asli tidak masuk log.
         $this->assertArrayNotHasKey('verification_code_hash', $record->toArray());
         $this->assertStringNotContainsString($code, json_encode(BookingVerificationLog::all()->toArray()));
     }
@@ -147,8 +159,13 @@ class VerificationServiceTest extends TestCase
     public function test_passenger_verifies_driver_by_matching_plate(): void
     {
         $booking = $this->arrivingBooking();
+        $this->verification->issueCode($booking, $booking->passenger);
 
-        $record = $this->verification->verifyDriverByPlate($booking, $booking->passenger, 'bk-1234 uji');
+        $record = $this->verification->verifyDriverByPlate(
+            $booking,
+            $booking->passenger,
+            strtolower($this->plateOf($booking)),
+        );
 
         $this->assertSame('verified', $record->passenger_status);
         $this->assertNotNull($record->passenger_verified_at);
@@ -170,7 +187,7 @@ class VerificationServiceTest extends TestCase
         $booking = $this->arrivingBooking();
         $code = $this->verification->issueCode($booking, $booking->passenger);
 
-        $this->verification->verifyDriverByPlate($booking, $booking->passenger, 'BK 1234 UJI');
+        $this->verification->verifyDriverByPlate($booking, $booking->passenger, $this->plateOf($booking));
         $this->assertFalse($this->verification->canStartTrip($booking));
 
         $this->verification->verifyPassengerByCode($booking, $booking->driver, $code);
@@ -263,7 +280,7 @@ class VerificationServiceTest extends TestCase
     public function test_driver_of_another_booking_cannot_verify(): void
     {
         $bookingA = $this->arrivingBooking();
-        $strangerDriver = $this->driverUser('BK 9999 UJI');
+        $strangerDriver = $this->driverUser();
 
         $code = $this->verification->issueCode($bookingA, $bookingA->passenger);
 
@@ -278,9 +295,10 @@ class VerificationServiceTest extends TestCase
     public function test_passenger_of_another_booking_cannot_verify_driver(): void
     {
         $booking = $this->arrivingBooking();
+        $this->verification->issueCode($booking, $booking->passenger);
 
         $message = $this->rejected(fn () => $this->verification->verifyDriverByPlate(
-            $booking, $this->passenger(), 'BK 1234 UJI'
+            $booking, $this->passenger(), $this->plateOf($booking)
         ));
 
         $this->assertStringContainsString('berwenang', $message);
@@ -311,7 +329,7 @@ class VerificationServiceTest extends TestCase
         $code = $this->verification->issueCode($booking, $booking->passenger);
         $this->verification->verifyPassengerByCode($booking, $booking->driver, $code);
 
-        $newDriver = $this->driverUser('BK 9999 UJI');
+        $newDriver = $this->driverUser();
         $booking->update(['driver_user_id' => $newDriver->id]);
 
         $this->verification->issueCode($booking->fresh(), $booking->passenger);
