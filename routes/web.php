@@ -19,6 +19,7 @@ use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\ComplaintController;
 use App\Http\Controllers\Driver\DashboardController as DriverDashboardController;
 use App\Http\Controllers\Driver\OfferController as DriverOfferController;
+use App\Http\Controllers\Driver\PassengerVerificationController as DriverPassengerVerificationController;
 use App\Http\Controllers\Driver\RegistrationController as DriverRegistrationController;
 use App\Http\Controllers\Driver\TripController as DriverTripController;
 use App\Http\Controllers\DashboardController;
@@ -26,6 +27,7 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Otp\PhoneVerificationController;
 use App\Http\Controllers\Passenger\BookingController as PassengerBookingController;
 use App\Http\Controllers\Passenger\DashboardController as PassengerDashboardController;
+use App\Http\Controllers\Passenger\VehiclePhotoController;
 use App\Http\Controllers\Passenger\VerificationController as PassengerVerificationController;
 use App\Http\Middleware\EnsurePhoneVerified;
 use Illuminate\Support\Facades\Route;
@@ -193,6 +195,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->prefix('perjalanan/{booking}/keamanan')->name('passenger.verification.')
             ->group(function () {
                 Route::get('/', [PassengerVerificationController::class, 'show'])->name('show');
+                Route::get('/foto', VehiclePhotoController::class)->name('photo');
                 Route::post('/kode', [PassengerVerificationController::class, 'issueCode'])
                     ->middleware('throttle:10,1')
                     ->name('code');
@@ -226,5 +229,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/perjalanan/{booking}/mulai', [DriverTripController::class, 'start'])->name('trip.start');
             Route::post('/perjalanan/{booking}/selesai', [DriverTripController::class, 'finish'])->name('trip.finish');
             Route::post('/perjalanan/{booking}/tunai', [DriverTripController::class, 'cash'])->name('trip.cash');
+
+            Route::get('/perjalanan/{booking}/verifikasi', [DriverPassengerVerificationController::class, 'show'])
+                ->name('verification.show');
+            Route::post('/perjalanan/{booking}/verifikasi', [DriverPassengerVerificationController::class, 'verify'])
+                ->middleware('throttle:10,1')
+                ->name('verification.verify');
         });
 });
