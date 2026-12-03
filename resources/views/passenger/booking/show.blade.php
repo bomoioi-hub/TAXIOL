@@ -30,6 +30,14 @@
         </p>
     </div>
 
+    @if (in_array($booking->status->value, ['driver_accepted', 'driver_arriving'], true))
+        <div class="taxiol-card p-4 mb-3">
+            <h2 class="h6 fw-bold mb-2">Keamanan Perjalanan</h2>
+            <p class="small text-secondary mb-3">Cocokkan identitas pengemudi dan berikan kode verifikasi saat pengemudi tiba.</p>
+            <a href="{{ route('passenger.verification.show', $booking) }}" class="btn btn-taxiol w-100 py-2">Buka keamanan perjalanan</a>
+        </div>
+    @endif
+
     @if ($booking->passengerCanCancel())
         <form method="POST" action="{{ route('booking.cancel', $booking) }}" class="taxiol-card p-4">
             @csrf
