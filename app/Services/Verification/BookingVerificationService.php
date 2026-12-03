@@ -17,10 +17,6 @@ class BookingVerificationService
     private const FORBIDDEN = 'Anda tidak berwenang untuk pesanan ini.';
     private const LOCKED = 'Verifikasi dikunci sementara karena terlalu banyak percobaan. Coba lagi nanti.';
 
-    // Ambang deteksi: percobaan gagal dari IP yang sama pada sekian pesanan berbeda dalam jendela waktu.
-    private const SUSPICIOUS_BOOKINGS = 3;
-    private const SUSPICIOUS_WINDOW_MINUTES = 10;
-
     public function __construct(
         private readonly VerificationCodeGenerator $codes,
         private readonly VerificationNotifier $notifier,
@@ -48,7 +44,7 @@ class BookingVerificationService
 
             $driverId = Driver::where('user_id', $locked->driver_user_id)->value('id');
             $verification = BookingVerification::where('booking_id', $locked->id)->lockForUpdate()->first();
-            $role = $actor ? 'passenger' : 'system';
+            $role = $this->roleOf($actor, $locked);
 
             if (! $verification) {
                 $verification = new BookingVerification([
@@ -222,6 +218,9 @@ class BookingVerificationService
         return $result;
     }
 
+    /**
+     * Membatalkan verifikasi saat pesanan dibatalkan atau selesai. Aktor dicatat sesuai pihak yang memicu.
+     */
     public function invalidateForBooking(Booking $booking, string $reason, ?User $actor = null): void
     {
         DB::transaction(function () use ($booking, $reason, $actor) {
@@ -239,9 +238,14 @@ class BookingVerificationService
                 'locked_until' => null,
             ])->save();
 
-            $this->log($verification, $actor, $actor ? 'passenger' : 'system', 'verification.invalidated', 'expired', [
-                'reason' => $reason,
-            ]);
+            $this->log(
+                $verification,
+                $actor,
+                $this->roleOf($actor, $booking),
+                'verification.invalidated',
+                'expired',
+                ['reason' => $reason],
+            );
         });
     }
 
@@ -256,6 +260,26 @@ class BookingVerificationService
                 BookingStatus::DriverArriving,
                 BookingStatus::PassengerPickedUp,
             ], true);
+    }
+
+    /**
+     * Menentukan peran aktor. Tanpa aktor berarti sistem (misalnya otomatis saat driver menerima).
+     */
+    private function roleOf(?User $actor, Booking $booking): string
+    {
+        if ($actor === null) {
+            return 'system';
+        }
+
+        if ((int) $actor->id === (int) $booking->passenger_id) {
+            return 'passenger';
+        }
+
+        if ((int) $actor->id === (int) $booking->driver_user_id) {
+            return 'driver';
+        }
+
+        return 'admin';
     }
 
     /**
@@ -365,22 +389,24 @@ class BookingVerificationService
 
     /**
      * Jika percobaan gagal datang dari IP yang sama pada banyak pesanan berbeda dalam jendela waktu,
-     * dicatat sebagai mencurigakan dan pengguna diberi tahu.
+     * dicatat sebagai mencurigakan dan pengguna diberi tahu. Ambang diambil dari config/taxiol.php.
      */
     private function checkSuspicious(Booking $booking, BookingVerification $verification, User $actor): void
     {
+        $threshold = $this->cfg('suspicious_bookings', 3);
+        $windowMinutes = $this->cfg('suspicious_window_minutes', 10);
         $ip = request()->ip();
 
         $distinctBookings = BookingVerificationLog::where('ip_address', $ip)
             ->whereIn('action', ['attempt.failed', 'attempt.locked'])
-            ->where('created_at', '>=', now()->subMinutes(self::SUSPICIOUS_WINDOW_MINUTES))
+            ->where('created_at', '>=', now()->subMinutes($windowMinutes))
             ->distinct()
             ->count('booking_verification_id');
 
-        if ($distinctBookings >= self::SUSPICIOUS_BOOKINGS) {
+        if ($distinctBookings >= $threshold) {
             $this->log($verification, $actor, 'system', 'attempt.suspicious', 'failed', [
                 'distinct_bookings' => $distinctBookings,
-                'window_minutes' => self::SUSPICIOUS_WINDOW_MINUTES,
+                'window_minutes' => $windowMinutes,
             ]);
             $this->notifier->suspicious($booking, $actor->id);
         }
