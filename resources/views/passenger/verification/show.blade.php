@@ -36,8 +36,8 @@
         @endif
 
         <hr>
-        <div class="detail-row"><span class="dt">Verifikasi pengemudi</span><span class="dd">{{ $labels[$passengerStatus] ?? $passengerStatus }}</span></div>
-        <div class="detail-row"><span class="dt">Verifikasi penumpang</span><span class="dd">{{ $labels[$driverStatus] ?? $driverStatus }}</span></div>
+        <div class="detail-row"><span class="dt">Pengemudi diperiksa oleh Anda</span><span class="dd">{{ $labels[$passengerStatus] ?? $passengerStatus }}</span></div>
+        <div class="detail-row"><span class="dt">Anda diperiksa oleh pengemudi</span><span class="dd">{{ $labels[$driverStatus] ?? $driverStatus }}</span></div>
 
         @if ($bothDone)
             <div class="alert alert-success mt-3 mb-0">Kedua pihak sudah terverifikasi. Perjalanan siap dimulai.</div>
