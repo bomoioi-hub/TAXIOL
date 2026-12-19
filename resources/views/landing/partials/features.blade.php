@@ -1,39 +1,31 @@
 <section id="keunggulan" class="section section-bg">
     <div class="container">
-        <div class="section-heading text-center mb-5">
-            <span class="eyebrow">Keunggulan Layanan</span>
-            <h2>Standar Tertinggi untuk Keamanan dan Kenyamanan Anda</h2>
-            <p>TAXIOL dirancang dengan komitmen tarif yang transparan, keamanan, dan kenyamanan setiap penumpang.</p>
+        <div class="section-heading mb-5">
+            <span class="eyebrow">Keunggulan</span>
+            <h2>Tarif jelas, pengemudi terverifikasi, data tetap privat</h2>
+            <p>Hal yang biasanya baru Anda ketahui di akhir perjalanan, TAXIOL tampilkan di awal.</p>
         </div>
 
-        <div class="row g-4">
-            <div class="col-md-6 col-lg-3">
-                <div class="taxiol-card feature-card">
-                    <div class="icon-tile"><i class="bi bi-receipt"></i></div>
-                    <h3 class="h6 fw-bold">Tarif Pasti di Muka</h3>
-                    <p class="small text-secondary mb-0">Tarif ditampilkan sebelum pemesanan dikonfirmasi, sehingga Anda tahu biayanya sejak awal.</p>
-                </div>
+        <div class="row g-5">
+            <div class="col-md-6 col-lg-3 feature-item">
+                <i class="bi bi-receipt" aria-hidden="true"></i>
+                <h3>Tarif tampil sebelum memesan</h3>
+                <p>Rincian tarif muncul di halaman konfirmasi, jadi Anda tahu biayanya sebelum pesanan dibuat.</p>
             </div>
-            <div class="col-md-6 col-lg-3">
-                <div class="taxiol-card feature-card">
-                    <div class="icon-tile"><i class="bi bi-shield-lock-fill"></i></div>
-                    <h3 class="h6 fw-bold">Keamanan Terintegrasi</h3>
-                    <p class="small text-secondary mb-0">Data pengemudi dan dokumen identitasnya disimpan secara privat dan hanya dapat diakses pihak berwenang.</p>
-                </div>
+            <div class="col-md-6 col-lg-3 feature-item">
+                <i class="bi bi-person-check" aria-hidden="true"></i>
+                <h3>Pengemudi terverifikasi</h3>
+                <p>KTP, SIM, dan STNK setiap pengemudi diperiksa administrator sebelum akunnya dapat menerima pesanan.</p>
             </div>
-            <div class="col-md-6 col-lg-3">
-                <div class="taxiol-card feature-card">
-                    <div class="icon-tile"><i class="bi bi-person-check-fill"></i></div>
-                    <h3 class="h6 fw-bold">Driver Terverifikasi dan Ramah</h3>
-                    <p class="small text-secondary mb-0">Setiap pengemudi memeriksa KTP, SIM, dan STNK oleh administrator sebelum dapat menerima pesanan.</p>
-                </div>
+            <div class="col-md-6 col-lg-3 feature-item">
+                <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                <h3>Kode verifikasi saat jemput</h3>
+                <p>Cocokkan nomor polisi kendaraan dan berikan kode kepada pengemudi sebelum perjalanan dimulai.</p>
             </div>
-            <div class="col-md-6 col-lg-3">
-                <div class="taxiol-card feature-card">
-                    <div class="icon-tile"><i class="bi bi-wallet2"></i></div>
-                    <h3 class="h6 fw-bold">Pembayaran Serba Fleksibel</h3>
-                    <p class="small text-secondary mb-0">Pembayaran tunai tersedia sekarang. Metode lain dapat diaktifkan oleh administrator sesuai ketersediaannya.</p>
-                </div>
+            <div class="col-md-6 col-lg-3 feature-item">
+                <i class="bi bi-wallet2" aria-hidden="true"></i>
+                <h3>Bayar tunai</h3>
+                <p>Pembayaran tunai tersedia sekarang. Metode lain diaktifkan administrator sesuai ketersediaannya.</p>
             </div>
         </div>
     </div>

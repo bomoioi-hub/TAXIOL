@@ -1,33 +1,32 @@
 <section id="cara-pesan" class="section">
     <div class="container">
-        <div class="section-heading text-center mb-5">
-            <span class="eyebrow">Cara Pesan</span>
-            <h2>Pesan Taksi Hanya dalam 3 Langkah Sederhana</h2>
-            <p>Cepat dan tanpa ribet, langsung berangkat ke tujuan Anda.</p>
+        <div class="section-heading mb-5">
+            <span class="eyebrow">Cara pesan</span>
+            <h2>Tiga langkah dari alamat sampai tujuan</h2>
         </div>
 
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="taxiol-card feature-card text-center">
-                    <div class="step-circle accent mx-auto"><span>1</span></div>
-                    <h3 class="h6 fw-bold">Tentukan Lokasi Jemput &amp; Antar</h3>
-                    <p class="small text-secondary mb-0">Isi lokasi penjemputan dan tujuan Anda pada booking widget di atas.</p>
+        <ol class="steps row g-4">
+            <li class="col-md-4">
+                <div class="step">
+                    <span class="step-num">01</span>
+                    <h3>Isi lokasi jemput dan tujuan</h3>
+                    <p>Tulis alamat penjemputan dan tujuan pada formulir pesan di bagian atas halaman.</p>
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="taxiol-card feature-card text-center">
-                    <div class="step-circle mx-auto"><span>2</span></div>
-                    <h3 class="h6 fw-bold">Pilih Jenis Kendaraan &amp; Tarif</h3>
-                    <p class="small text-secondary mb-0">Pilih kategori yang sesuai dengan jumlah penumpang dan kebutuhan perjalanan Anda.</p>
+            </li>
+            <li class="col-md-4">
+                <div class="step">
+                    <span class="step-num">02</span>
+                    <h3>Pilih kendaraan dan periksa tarif</h3>
+                    <p>Pilih kategori sesuai jumlah penumpang, lalu tinjau total tarif di halaman konfirmasi.</p>
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="taxiol-card feature-card text-center">
-                    <div class="step-circle mx-auto"><span>3</span></div>
-                    <h3 class="h6 fw-bold">Pantau &amp; Nikmati Perjalanan</h3>
-                    <p class="small text-secondary mb-0">Ikuti status pesanan Anda sampai tiba di tujuan, lalu beri ulasan untuk pengemudi.</p>
+            </li>
+            <li class="col-md-4">
+                <div class="step">
+                    <span class="step-num">03</span>
+                    <h3>Pantau perjalanan</h3>
+                    <p>Status pesanan diperbarui otomatis sampai Anda tiba, lalu beri ulasan untuk pengemudi.</p>
                 </div>
-            </div>
-        </div>
+            </li>
+        </ol>
     </div>
 </section>

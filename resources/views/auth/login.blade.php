@@ -3,10 +3,9 @@
 @section('title', 'Masuk')
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-4">
-        <div class="taxiol-card p-4">
-            <h1 class="h4 fw-bold mb-3">Masuk ke TAXIOL</h1>
+<div class="auth-shell">
+    <div class="taxiol-card p-4 p-md-5">
+            <h1 class="page-title mb-4">Masuk ke TAXIOL</h1>
 
             <form method="POST" action="{{ route('login') }}">
                 @csrf
@@ -28,13 +27,12 @@
                     @enderror
                 </div>
 
-                <button type="submit" class="btn btn-taxiol w-100 py-2">Masuk</button>
+                <button type="submit" class="btn btn-taxiol btn-lg w-100">Masuk</button>
             </form>
 
-            <p class="small text-center mt-3 mb-0">
+            <p class="small text-secondary text-center mt-4 mb-0">
                 Belum punya akun? <a href="{{ route('register') }}">Daftar sebagai penumpang</a>
             </p>
         </div>
     </div>
-</div>
 @endsection

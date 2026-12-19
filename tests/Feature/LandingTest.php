@@ -15,7 +15,7 @@ class LandingTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Perjalanan Cepat, Aman');
+            ->assertSee('Perjalanan cepat dan aman');
     }
 
     public function test_statistics_show_placeholder_when_no_data(): void

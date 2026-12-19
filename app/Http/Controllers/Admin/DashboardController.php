@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\Booking;
+use App\Models\Complaint;
+use App\Models\Driver;
 use App\Models\PricingRule;
 use App\Models\User;
 use App\Models\VehicleCategory;
@@ -14,6 +17,15 @@ class DashboardController extends Controller
     public function index(): View
     {
         return view('admin.dashboard', [
+            'operations' => [
+                'active_bookings' => Booking::whereNotIn('status', ['completed', 'cancelled'])->count(),
+                'completed_today' => Booking::where('status', 'completed')
+                    ->where('completed_at', '>=', now()->startOfDay())
+                    ->count(),
+                'drivers_online' => Driver::where('verification_status', 'approved')->where('is_online', true)->count(),
+                'drivers_pending' => Driver::where('verification_status', 'pending_review')->count(),
+                'open_complaints' => Complaint::whereIn('status', Complaint::OPEN_STATUSES)->count(),
+            ],
             'metrics' => [
                 'users' => User::count(),
                 'passengers' => User::whereHas('role', fn ($q) => $q->where('name', 'passenger'))->count(),

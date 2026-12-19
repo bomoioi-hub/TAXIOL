@@ -64,7 +64,7 @@
                         </td>
                         <td class="small text-secondary">{{ $user->created_at->format('d/m/Y') }}</td>
                         <td class="text-end pe-4">
-                            <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-sm btn-outline-dark rounded-pill">Ubah</a>
+                            <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-sm btn-outline-dark">Ubah</a>
                         </td>
                     </tr>
                 @empty
@@ -77,5 +77,5 @@
     </div>
 </div>
 
-<div class="mt-3">{{ $users->links() }}</div>
+<div class="mt-3">{{ $users->links('pagination::bootstrap-5') }}</div>
 @endsection

@@ -12,42 +12,40 @@
     ];
 @endphp
 
-<div class="container py-4" style="max-width: 760px;">
-    <h1 class="h4 fw-bold mb-3">Dashboard pengemudi</h1>
+<div class="page-medium">
+    <h1 class="page-title mb-4">Dashboard pengemudi</h1>
 
-    @if (session('status'))
-        <div class="alert alert-success">{{ session('status') }}</div>
-    @endif
 
     @if ($errors->any())
         <div class="alert alert-danger">{{ $errors->first() }}</div>
     @endif
 
     <div class="taxiol-card p-4 mb-3">
-        <p class="mb-1"><span class="text-secondary">Status akun:</span>
-            {{ $statusLabels[$driver->verification_status] ?? $driver->verification_status }}</p>
+        <div class="detail-row"><span class="dt">Status akun</span><span class="dd">{{ $statusLabels[$driver->verification_status] ?? $driver->verification_status }}</span></div>
 
         @if ($driver->verification_status === 'rejected' && $driver->rejection_reason)
             <p class="small text-danger mb-1">Alasan: {{ $driver->rejection_reason }}</p>
         @endif
 
         @if ($vehicle)
-            <p class="mb-0"><span class="text-secondary">Kendaraan aktif:</span>
-                {{ $vehicle->make }} {{ $vehicle->model }} ({{ $vehicle->plate_number }})</p>
+            <div class="detail-row"><span class="dt">Kendaraan aktif</span><span class="dd">{{ $vehicle->make }} {{ $vehicle->model }} ({{ $vehicle->plate_number }})</span></div>
         @endif
 
         @if ($driver->verification_status !== 'approved')
-            <a href="{{ route('driver.register') }}" class="btn btn-outline-dark rounded-pill mt-3">Lengkapi data dan dokumen</a>
+            <a href="{{ route('driver.register') }}" class="btn btn-outline-dark mt-3">Lengkapi data dan dokumen</a>
         @endif
     </div>
 
     @if ($driver->isApproved())
         <div class="taxiol-card p-4 mb-3">
-            <p class="mb-2">Status kerja: <strong>{{ $driver->is_online ? 'Online' : 'Offline' }}</strong></p>
+            <p class="status-line mb-3">
+                <span class="status-dot {{ $driver->is_online ? 'is-live' : '' }}" aria-hidden="true"></span>
+                {{ $driver->is_online ? 'Online, siap menerima pesanan' : 'Offline' }}
+            </p>
             <form method="POST" action="{{ route('driver.toggle') }}">
                 @csrf
                 <input type="hidden" name="online" value="{{ $driver->is_online ? 0 : 1 }}">
-                <button type="submit" class="btn {{ $driver->is_online ? 'btn-outline-dark' : 'btn-taxiol' }} rounded-pill px-4">
+                <button type="submit" class="btn {{ $driver->is_online ? 'btn-outline-dark' : 'btn-taxiol' }} px-4">
                     {{ $driver->is_online ? 'Berhenti menerima pesanan' : 'Mulai menerima pesanan' }}
                 </button>
             </form>
@@ -56,21 +54,20 @@
 
     @if ($offer)
         <div class="taxiol-card p-4 border border-warning">
-            <h2 class="h6 fw-bold mb-2">Tawaran pesanan baru</h2>
-            <p class="mb-1"><span class="text-secondary">Jemput:</span> {{ $offer->booking->pickup_address }}</p>
-            <p class="mb-1"><span class="text-secondary">Tujuan:</span> {{ $offer->booking->destination_address }}</p>
-            <p class="mb-1"><span class="text-secondary">Kategori:</span> {{ $offer->booking->category->name }}</p>
-            <p class="mb-3"><span class="text-secondary">Estimasi tarif:</span>
-                {{ \App\Support\Rupiah::format($offer->booking->estimated_fare) }}</p>
+            <h2 class="h6 mb-3">Tawaran pesanan baru</h2>
+            <div class="detail-row"><span class="dt">Jemput</span><span class="dd">{{ $offer->booking->pickup_address }}</span></div>
+            <div class="detail-row"><span class="dt">Tujuan</span><span class="dd">{{ $offer->booking->destination_address }}</span></div>
+            <div class="detail-row"><span class="dt">Kategori</span><span class="dd">{{ $offer->booking->category->name }}</span></div>
+            <div class="detail-row mb-3"><span class="dt">Estimasi tarif</span><span class="dd num">{{ \App\Support\Rupiah::format($offer->booking->estimated_fare) }}</span></div>
 
             <div class="d-flex gap-2">
                 <form method="POST" action="{{ route('driver.offers.accept', $offer) }}">
                     @csrf
-                    <button type="submit" class="btn btn-taxiol rounded-pill px-4">Terima</button>
+                    <button type="submit" class="btn btn-taxiol px-4">Terima</button>
                 </form>
                 <form method="POST" action="{{ route('driver.offers.reject', $offer) }}">
                     @csrf
-                    <button type="submit" class="btn btn-outline-dark rounded-pill px-4">Tolak</button>
+                    <button type="submit" class="btn btn-outline-dark px-4">Tolak</button>
                 </form>
             </div>
         </div>

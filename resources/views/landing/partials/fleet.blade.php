@@ -1,50 +1,46 @@
 <section id="layanan" class="section">
     <div class="container">
-        <div class="section-heading text-center mb-5">
-            <span class="eyebrow">Pilihan Armada</span>
-            <h2>Armada Tepat untuk Segala Kebutuhan Perjalanan</h2>
-            <p>Setiap kendaraan dirawat rutin dan dikemudikan oleh pengemudi yang dokumennya sudah diverifikasi administrator.</p>
+        <div class="section-heading mb-5">
+            <span class="eyebrow">Armada</span>
+            <h2>Pilih kendaraan sesuai jumlah penumpang dan tujuan</h2>
+            <p>Setiap kendaraan dikemudikan oleh pengemudi yang dokumennya sudah diverifikasi administrator.</p>
         </div>
 
-        <div class="row g-4">
+        <div class="row g-3">
             @forelse ($categories as $category)
                 <div class="col-sm-6 col-lg-3">
-                    <div class="taxiol-card fleet-card h-100 p-4 {{ $category->is_featured ? 'fleet-featured' : '' }}">
-                        @if ($category->is_featured)
-                            <span class="badge-featured">Paling Diminati</span>
-                        @endif
+                    <article class="taxiol-card fleet-card h-100 {{ $category->is_featured ? 'fleet-featured' : '' }}">
+                        <div class="fleet-head">
+                            <i class="bi {{ $category->iconClass() }} fleet-icon" aria-hidden="true"></i>
+                            @if ($category->is_featured)
+                                <span class="badge-featured">Paling diminati</span>
+                            @endif
+                        </div>
 
-                        <div class="icon-tile"><i class="bi {{ $category->iconClass() }}"></i></div>
-
-                        <h3 class="h5 fw-bold mb-1">{{ $category->name }}</h3>
-                        <p class="small text-secondary mb-2">{{ $category->capacityLabel() }}</p>
+                        <h3>{{ $category->name }}</h3>
+                        <p class="capacity">{{ $category->capacityLabel() }}</p>
                         @if ($category->description)
-                            <p class="small mb-3">{{ $category->description }}</p>
+                            <p class="desc">{{ $category->description }}</p>
                         @endif
 
                         @if (! empty($category->facilities))
-                            <ul class="list-unstyled small mb-3">
+                            <ul class="facility-list">
                                 @foreach ($category->facilities as $facility)
-                                    <li><i class="bi bi-check-circle-fill text-success me-1"></i>{{ $facility }}</li>
+                                    <li><i class="bi bi-check2" aria-hidden="true"></i>{{ $facility }}</li>
                                 @endforeach
                             </ul>
                         @endif
 
-                        <div class="border-top pt-3 mt-auto">
-                            <div class="d-flex justify-content-between small">
-                                <span class="text-secondary">Tarif awal</span>
-                                <span class="fw-bold">{{ \App\Support\Rupiah::format($category->base_fare) }}</span>
-                            </div>
-                            <div class="d-flex justify-content-between small mb-3">
-                                <span class="text-secondary">Estimasi harga</span>
-                                <span>Dihitung dari rute</span>
-                            </div>
-                            <a href="#pesan" class="btn btn-dark rounded-pill w-100">Pesan</a>
+                        <div class="fleet-fare">
+                            <div class="fare-label">Tarif dasar</div>
+                            <div class="fare-value mb-1">{{ \App\Support\Rupiah::format($category->base_fare) }}</div>
+                            <div class="fare-label mb-3">Total dihitung dari jarak rute</div>
+                            <a href="#pesan" class="btn btn-outline-dark w-100">Pesan {{ $category->name }}</a>
                         </div>
-                    </div>
+                    </article>
                 </div>
             @empty
-                <div class="col-12 text-center text-secondary">Armada belum tersedia.</div>
+                <div class="col-12 text-secondary">Armada belum tersedia.</div>
             @endforelse
         </div>
     </div>

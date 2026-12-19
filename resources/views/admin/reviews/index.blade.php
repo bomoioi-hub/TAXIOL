@@ -36,14 +36,14 @@
                             @if ($review->is_hidden)
                                 <form method="POST" action="{{ route('admin.reviews.show', $review) }}">
                                     @csrf
-                                    <button type="submit" class="btn btn-sm btn-outline-dark rounded-pill">Tampilkan kembali</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-dark">Tampilkan kembali</button>
                                 </form>
                             @else
                                 <form method="POST" action="{{ route('admin.reviews.hide', $review) }}">
                                     @csrf
                                     <input name="hidden_reason" class="form-control form-control-sm mb-1"
                                            placeholder="Alasan penyembunyian" required maxlength="255">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Sembunyikan</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sembunyikan</button>
                                 </form>
                             @endif
                         </td>
@@ -58,5 +58,5 @@
     </div>
 </div>
 
-<div class="mt-3">{{ $reviews->links() }}</div>
+<div class="mt-3">{{ $reviews->links('pagination::bootstrap-5') }}</div>
 @endsection

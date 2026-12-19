@@ -9,26 +9,23 @@
     $driverStatus = $record?->driver_status ?? 'pending';
 @endphp
 
-<div class="container py-4" style="max-width: 680px;">
-    <h1 class="h4 fw-bold mb-1">Verifikasi Penumpang</h1>
-    <p class="text-secondary mb-3">Pesanan {{ $booking->booking_code }}</p>
+<div class="page-narrow">
+    <h1 class="page-title">Verifikasi Penumpang</h1>
+    <p class="page-sub">Pesanan {{ $booking->booking_code }}</p>
 
-    @if (session('status'))
-        <div class="alert alert-success">{{ session('status') }}</div>
-    @endif
 
     @if ($errors->any())
         <div class="alert alert-danger">{{ $errors->first() }}</div>
     @endif
 
     <div class="taxiol-card p-4 mb-3">
-        <p class="mb-1"><span class="text-secondary">Nama penumpang:</span> <strong>{{ $booking->passenger->name }}</strong></p>
-        <p class="mb-1"><span class="text-secondary">Jemput:</span> {{ $booking->pickup_address }}</p>
-        <p class="mb-1"><span class="text-secondary">Tujuan:</span> {{ $booking->destination_address }}</p>
-        <p class="mb-0"><span class="text-secondary">Kategori:</span> {{ $booking->category->name }}</p>
+        <div class="detail-row"><span class="dt">Nama penumpang</span><span class="dd"><strong>{{ $booking->passenger->name }}</strong></span></div>
+        <div class="detail-row"><span class="dt">Jemput</span><span class="dd">{{ $booking->pickup_address }}</span></div>
+        <div class="detail-row"><span class="dt">Tujuan</span><span class="dd">{{ $booking->destination_address }}</span></div>
+        <div class="detail-row"><span class="dt">Kategori</span><span class="dd">{{ $booking->category->name }}</span></div>
         <hr>
-        <p class="mb-1"><span class="text-secondary">Verifikasi penumpang oleh Anda:</span> {{ $labels[$driverStatus] ?? $driverStatus }}</p>
-        <p class="mb-0"><span class="text-secondary">Verifikasi Anda oleh penumpang:</span> {{ $labels[$passengerStatus] ?? $passengerStatus }}</p>
+        <div class="detail-row"><span class="dt">Verifikasi penumpang oleh Anda</span><span class="dd">{{ $labels[$driverStatus] ?? $driverStatus }}</span></div>
+        <div class="detail-row"><span class="dt">Verifikasi Anda oleh penumpang</span><span class="dd">{{ $labels[$passengerStatus] ?? $passengerStatus }}</span></div>
     </div>
 
     @if ($driverStatus !== 'verified')
@@ -49,7 +46,7 @@
                 <button type="submit" class="btn btn-taxiol w-100 py-2">Mulai perjalanan</button>
             </form>
         @else
-            <button type="button" class="btn btn-secondary w-100 py-2" disabled>Mulai perjalanan</button>
+            <button type="button" class="btn btn-outline-dark w-100 py-2" disabled>Mulai perjalanan</button>
             <p class="small text-secondary mt-2 mb-0">Tombol aktif setelah kedua pihak terverifikasi.</p>
         @endif
     </div>

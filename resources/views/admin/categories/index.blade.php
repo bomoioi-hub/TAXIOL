@@ -6,7 +6,7 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
     <p class="small text-secondary mb-0">Kategori tidak dihapus, hanya dinonaktifkan, agar riwayat pesanan tetap utuh.</p>
-    <a href="{{ route('admin.categories.create') }}" class="btn btn-taxiol rounded-pill px-4">
+    <a href="{{ route('admin.categories.create') }}" class="btn btn-taxiol px-4">
         <i class="bi bi-plus-lg me-1"></i> Tambah kategori
     </a>
 </div>
@@ -44,7 +44,7 @@
                             @endif
                         </td>
                         <td class="text-end pe-4">
-                            <a href="{{ route('admin.categories.edit', $category) }}" class="btn btn-sm btn-outline-dark rounded-pill">Ubah</a>
+                            <a href="{{ route('admin.categories.edit', $category) }}" class="btn btn-sm btn-outline-dark">Ubah</a>
                         </td>
                     </tr>
                 @empty

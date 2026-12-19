@@ -45,12 +45,12 @@
                             @endif
                         </td>
                         <td class="text-end pe-4">
-                            <a href="{{ route('admin.pricing.edit', $rule) }}" class="btn btn-sm btn-outline-dark rounded-pill">Ubah</a>
+                            <a href="{{ route('admin.pricing.edit', $rule) }}" class="btn btn-sm btn-outline-dark">Ubah</a>
                             <form method="POST" action="{{ route('admin.pricing.destroy', $rule) }}" class="d-inline"
                                   data-confirm="Hapus aturan tarif ini?">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Hapus</button>
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
                             </form>
                         </td>
                     </tr>

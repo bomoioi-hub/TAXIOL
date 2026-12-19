@@ -3,12 +3,9 @@
 @section('title', 'Verifikasi WhatsApp')
 
 @section('content')
-<div class="container py-4" style="max-width: 520px;">
-    <h1 class="h4 fw-bold mb-3">Verifikasi nomor WhatsApp</h1>
+<div class="page-narrow">
+    <h1 class="page-title mb-4">Verifikasi nomor WhatsApp</h1>
 
-    @if (session('status'))
-        <div class="alert alert-success">{{ session('status') }}</div>
-    @endif
 
     <form method="POST" action="{{ route('otp.store') }}" class="taxiol-card p-4">
         @csrf
