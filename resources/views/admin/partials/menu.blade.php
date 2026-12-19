@@ -1,27 +1,40 @@
 @php
-    $menu = [
-        ['route' => 'admin.dashboard', 'label' => 'Dashboard Utama', 'icon' => 'bi-speedometer2', 'permission' => 'dashboard.view', 'match' => 'admin.dashboard'],
-        ['route' => 'admin.drivers.index', 'label' => 'Verifikasi Pengemudi', 'icon' => 'bi-person-badge', 'permission' => 'users.manage', 'match' => 'admin.drivers.*'],
-        ['route' => 'admin.users.index', 'label' => 'Manajemen Pengguna', 'icon' => 'bi-people', 'permission' => 'users.manage', 'match' => 'admin.users.*'],
-        ['route' => 'admin.categories.index', 'label' => 'Kategori Armada', 'icon' => 'bi-car-front', 'permission' => 'categories.manage', 'match' => 'admin.categories.*'],
-        ['route' => 'admin.pricing.index', 'label' => 'Manajemen Tarif', 'icon' => 'bi-cash-coin', 'permission' => 'pricing.manage', 'match' => 'admin.pricing.*'],
-        ['route' => 'admin.promotions.index', 'label' => 'Promo dan Diskon', 'icon' => 'bi-tag', 'permission' => 'promotions.manage', 'match' => 'admin.promotions.*'],
-        ['route' => 'admin.testimonials.index', 'label' => 'Manajemen Testimoni', 'icon' => 'bi-chat-quote', 'permission' => 'reviews.manage', 'match' => 'admin.testimonials.*'],
-        ['route' => 'admin.reviews.index', 'label' => 'Moderasi Ulasan', 'icon' => 'bi-shield-exclamation', 'permission' => 'reviews.manage', 'match' => 'admin.reviews.*'],
-        ['route' => 'admin.complaints.index', 'label' => 'Pengaduan', 'icon' => 'bi-exclamation-octagon', 'permission' => 'settings.manage', 'match' => 'admin.complaints.*'],
-        ['route' => 'admin.settings.stats.edit', 'label' => 'Statistik Landing', 'icon' => 'bi-bar-chart', 'permission' => 'settings.manage', 'match' => 'admin.settings.stats.*'],
-        ['route' => 'admin.settings.system.edit', 'label' => 'Pengaturan Sistem', 'icon' => 'bi-gear', 'permission' => 'settings.manage', 'match' => 'admin.settings.system.*'],
-        ['route' => 'admin.reports.bookings', 'label' => 'Unduh Laporan Pesanan', 'icon' => 'bi-file-earmark-spreadsheet', 'permission' => 'settings.manage', 'match' => 'admin.reports.*'],
-        ['route' => 'admin.audit.index', 'label' => 'Audit Log', 'icon' => 'bi-journal-text', 'permission' => 'settings.manage', 'match' => 'admin.audit.*'],
+    $groups = [
+        'Operasional' => [
+            ['route' => 'admin.dashboard', 'label' => 'Dashboard', 'icon' => 'bi-grid', 'permission' => 'dashboard.view', 'match' => 'admin.dashboard'],
+            ['route' => 'admin.drivers.index', 'label' => 'Verifikasi pengemudi', 'icon' => 'bi-person-badge', 'permission' => 'users.manage', 'match' => 'admin.drivers.*'],
+            ['route' => 'admin.complaints.index', 'label' => 'Pengaduan', 'icon' => 'bi-exclamation-circle', 'permission' => 'settings.manage', 'match' => 'admin.complaints.*'],
+            ['route' => 'admin.reviews.index', 'label' => 'Moderasi ulasan', 'icon' => 'bi-chat-left-text', 'permission' => 'reviews.manage', 'match' => 'admin.reviews.*'],
+        ],
+        'Layanan' => [
+            ['route' => 'admin.categories.index', 'label' => 'Kategori armada', 'icon' => 'bi-car-front', 'permission' => 'categories.manage', 'match' => 'admin.categories.*'],
+            ['route' => 'admin.pricing.index', 'label' => 'Tarif', 'icon' => 'bi-cash-stack', 'permission' => 'pricing.manage', 'match' => 'admin.pricing.*'],
+            ['route' => 'admin.promotions.index', 'label' => 'Promo dan diskon', 'icon' => 'bi-tag', 'permission' => 'promotions.manage', 'match' => 'admin.promotions.*'],
+        ],
+        'Landing page' => [
+            ['route' => 'admin.testimonials.index', 'label' => 'Testimoni', 'icon' => 'bi-chat-quote', 'permission' => 'reviews.manage', 'match' => 'admin.testimonials.*'],
+            ['route' => 'admin.settings.stats.edit', 'label' => 'Statistik', 'icon' => 'bi-bar-chart', 'permission' => 'settings.manage', 'match' => 'admin.settings.stats.*'],
+        ],
+        'Sistem' => [
+            ['route' => 'admin.users.index', 'label' => 'Pengguna', 'icon' => 'bi-people', 'permission' => 'users.manage', 'match' => 'admin.users.*'],
+            ['route' => 'admin.settings.system.edit', 'label' => 'Pengaturan', 'icon' => 'bi-sliders', 'permission' => 'settings.manage', 'match' => 'admin.settings.system.*'],
+            ['route' => 'admin.reports.bookings', 'label' => 'Laporan pesanan', 'icon' => 'bi-download', 'permission' => 'settings.manage', 'match' => 'admin.reports.*'],
+            ['route' => 'admin.audit.index', 'label' => 'Audit log', 'icon' => 'bi-journal-text', 'permission' => 'settings.manage', 'match' => 'admin.audit.*'],
+        ],
     ];
     $currentUser = auth()->user();
 @endphp
 
-@foreach ($menu as $item)
-    @if ($currentUser->hasPermission($item['permission']))
-        <a class="admin-link {{ request()->routeIs($item['match']) ? 'active' : '' }}"
-           href="{{ route($item['route']) }}">
-            <i class="bi {{ $item['icon'] }} me-2"></i>{{ $item['label'] }}
-        </a>
+@foreach ($groups as $groupLabel => $items)
+    @php($visible = array_filter($items, fn ($item) => $currentUser->hasPermission($item['permission'])))
+    @if ($visible)
+        <div class="admin-nav-label">{{ $groupLabel }}</div>
+        @foreach ($visible as $item)
+            @php($isActive = request()->routeIs($item['match']))
+            <a class="admin-link {{ $isActive ? 'active' : '' }}" href="{{ route($item['route']) }}"
+               @if ($isActive) aria-current="page" @endif>
+                <i class="bi {{ $item['icon'] }}" aria-hidden="true"></i>{{ $item['label'] }}
+            </a>
+        @endforeach
     @endif
 @endforeach

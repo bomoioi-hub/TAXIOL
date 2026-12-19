@@ -6,43 +6,45 @@
 
 <section id="jadi-mitra" class="section pt-0">
     <div class="container">
-        <div class="cta-panel rounded-4 p-4 p-lg-5">
-            <div class="row align-items-center g-4">
+        <div class="cta-panel p-4 p-lg-5">
+            <div class="row align-items-center g-5">
                 <div class="col-lg-7">
-                    <span class="eyebrow-pill">Mulai bepergian</span>
-                    <h2 class="text-white mt-3 mb-2">
+                    <span class="eyebrow">Mulai bepergian</span>
+                    <h2 class="mt-2 mb-3">
                         @if ($hasAppLinks)
-                            Unduh Aplikasi TaxioL Sekarang &amp; Mulai Bepergian!
+                            Pesan dari aplikasi TAXIOL atau langsung dari halaman ini
                         @else
-                            Mulai Bepergian Bersama TaxioL
+                            Pesan perjalanan pertama Anda dari halaman ini
                         @endif
                     </h2>
-                    <p class="text-white-50 mb-4">Pesan perjalanan Anda dari halaman ini. Pemesanan dengan pilihan jadwal dan sewa harian tersedia di booking widget.</p>
+                    <p class="cta-sub mb-4">Pesan sekarang, jadwalkan penjemputan, atau sewa harian dari formulir pesan di bagian atas.</p>
 
                     <div class="d-flex flex-wrap gap-2">
+                        <a href="#pesan" class="btn btn-taxiol px-4">Pesan taksi</a>
                         @if (filled($playUrl))
                             <a href="{{ $playUrl }}" class="store-btn" target="_blank" rel="noopener noreferrer">
-                                <i class="bi bi-google-play"></i> Google Play
+                                <i class="bi bi-google-play" aria-hidden="true"></i> Google Play
                             </a>
                         @endif
                         @if (filled($appStoreUrl))
                             <a href="{{ $appStoreUrl }}" class="store-btn" target="_blank" rel="noopener noreferrer">
-                                <i class="bi bi-apple"></i> App Store
+                                <i class="bi bi-apple" aria-hidden="true"></i> App Store
                             </a>
                         @endif
-                        <a href="#pesan" class="btn btn-taxiol rounded-pill px-4 py-2">Pesan Cepat</a>
                     </div>
                 </div>
 
                 <div class="col-lg-5">
-                    <div class="taxiol-card p-4 text-start">
-                        <div class="icon-tile"><i class="bi bi-car-front-fill"></i></div>
-                        <h3 class="h5 fw-bold">Punya Kendaraan Sendiri?</h3>
-                        <p class="small text-secondary">Bergabunglah sebagai mitra pengemudi TAXIOL. Dokumen Anda akan diverifikasi oleh administrator sebelum akun dapat menerima pesanan.</p>
+                    <div class="partner-card">
+                        <h3 class="mb-2">Punya kendaraan sendiri?</h3>
+                        <p>Bergabung sebagai mitra pengemudi TAXIOL. Akun dapat menerima pesanan setelah dokumen berikut diverifikasi administrator.</p>
+                        <div class="doc-list" aria-label="Dokumen yang diperiksa">
+                            <span>KTP</span><span>SIM</span><span>STNK</span>
+                        </div>
                         @if (Route::has('driver.register'))
-                            <a href="{{ route('driver.register') }}" class="btn btn-dark rounded-pill w-100">Daftar Jadi Driver TAXIOL</a>
+                            <a href="{{ route('driver.register') }}" class="btn btn-light-night w-100">Daftar jadi pengemudi</a>
                         @else
-                            <p class="small text-secondary fst-italic mb-0">Pendaftaran mitra pengemudi akan segera dibuka.</p>
+                            <p class="mb-0">Pendaftaran mitra pengemudi akan segera dibuka.</p>
                         @endif
                     </div>
                 </div>

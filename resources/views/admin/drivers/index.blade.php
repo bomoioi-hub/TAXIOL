@@ -17,7 +17,7 @@
 <div class="d-flex gap-2 flex-wrap mb-3">
     @foreach ($filters as $key => $label)
         <a href="{{ route('admin.drivers.index', ['status' => $key]) }}"
-           class="btn btn-sm rounded-pill {{ $status === $key ? 'btn-dark' : 'btn-outline-dark' }}">{{ $label }}</a>
+           class="btn btn-sm {{ $status === $key ? 'btn-dark' : 'btn-outline-dark' }}">{{ $label }}</a>
     @endforeach
 </div>
 
@@ -43,7 +43,7 @@
                         <td>{{ $filters[$driver->verification_status] ?? $driver->verification_status }}</td>
                         <td class="small">{{ $driver->created_at->format('d/m/Y H:i') }}</td>
                         <td class="text-end pe-4">
-                            <a href="{{ route('admin.drivers.show', $driver) }}" class="btn btn-sm btn-outline-dark rounded-pill">Buka</a>
+                            <a href="{{ route('admin.drivers.show', $driver) }}" class="btn btn-sm btn-outline-dark">Buka</a>
                         </td>
                     </tr>
                 @empty
@@ -56,5 +56,5 @@
     </div>
 </div>
 
-<div class="mt-3">{{ $drivers->links() }}</div>
+<div class="mt-3">{{ $drivers->links('pagination::bootstrap-5') }}</div>
 @endsection

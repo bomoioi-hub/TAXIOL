@@ -6,7 +6,7 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
     <p class="small text-secondary mb-0">Hanya testimoni yang diterbitkan dan memiliki izin pelanggan yang tampil di landing page.</p>
-    <a href="{{ route('admin.testimonials.create') }}" class="btn btn-taxiol rounded-pill px-4">
+    <a href="{{ route('admin.testimonials.create') }}" class="btn btn-taxiol px-4">
         <i class="bi bi-plus-lg me-1"></i> Tambah testimoni
     </a>
 </div>
@@ -47,12 +47,12 @@
                             @endif
                         </td>
                         <td class="text-end pe-4">
-                            <a href="{{ route('admin.testimonials.edit', $item) }}" class="btn btn-sm btn-outline-dark rounded-pill">Ubah</a>
+                            <a href="{{ route('admin.testimonials.edit', $item) }}" class="btn btn-sm btn-outline-dark">Ubah</a>
                             <form method="POST" action="{{ route('admin.testimonials.destroy', $item) }}" class="d-inline"
                                   data-confirm="Hapus testimoni ini beserta fotonya?">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Hapus</button>
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
                             </form>
                         </td>
                     </tr>

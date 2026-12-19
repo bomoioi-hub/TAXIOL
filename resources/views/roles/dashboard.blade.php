@@ -8,15 +8,15 @@
     <div class="col-lg-4">
         <div class="taxiol-card p-4">
             <h1 class="h5 fw-bold mb-2">{{ $title }}</h1>
-            <p class="mb-1"><span class="text-secondary">Nama:</span> {{ $user->name }}</p>
-            <p class="mb-1"><span class="text-secondary">Email:</span> {{ $user->email }}</p>
-            <p class="mb-0"><span class="text-secondary">Peran:</span> {{ $user->role->label }}</p>
+            <div class="detail-row"><span class="dt">Nama</span><span class="dd">{{ $user->name }}</span></div>
+            <div class="detail-row"><span class="dt">Email</span><span class="dd">{{ $user->email }}</span></div>
+            <div class="detail-row"><span class="dt">Peran</span><span class="dd">{{ $user->role->label }}</span></div>
         </div>
     </div>
 
     <div class="col-lg-8">
         <div class="taxiol-card p-4">
-            <h2 class="h6 fw-bold mb-3">Hak akses Anda</h2>
+            <h2 class="h6 mb-3">Hak akses Anda</h2>
             <ul class="list-group list-group-flush">
                 @forelse ($user->role->permissions->sortBy('group') as $permission)
                     <li class="list-group-item d-flex justify-content-between px-0">

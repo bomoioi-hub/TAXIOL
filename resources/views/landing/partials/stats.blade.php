@@ -1,7 +1,7 @@
 @php
     $items = [
         [
-            'label' => 'Total perjalanan',
+            'label' => 'Perjalanan selesai',
             'value' => $stats['trips'] !== null ? number_format($stats['trips'], 0, ',', '.') : null,
         ],
         [
@@ -19,15 +19,15 @@
     ];
 @endphp
 
-<section class="stats-strip">
+<section class="stats-strip" aria-label="Statistik layanan">
     <div class="container">
-        <div class="row g-3 g-md-0 text-center">
+        <div class="row g-0">
             @foreach ($items as $item)
                 <div class="col-6 col-md-3 stat-item">
                     <div class="stat-value">{{ $item['value'] ?? '—' }}</div>
                     <div class="stat-label">{{ $item['label'] }}</div>
                     @if ($item['value'] === null)
-                        <div class="small text-secondary">Belum ada data</div>
+                        <div class="stat-note">Belum ada data</div>
                     @endif
                 </div>
             @endforeach

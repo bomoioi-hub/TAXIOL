@@ -3,10 +3,9 @@
 @section('title', 'Daftar')
 
 @section('content')
-<div class="row justify-content-center">
-    <div class="col-md-7 col-lg-5">
-        <div class="taxiol-card p-4">
-            <h1 class="h4 fw-bold mb-3">Daftar Akun Penumpang</h1>
+<div class="auth-shell wide">
+    <div class="taxiol-card p-4 p-md-5">
+            <h1 class="page-title mb-4">Daftar akun penumpang</h1>
 
             <form method="POST" action="{{ route('register') }}">
                 @csrf
@@ -26,7 +25,7 @@
 
                 <div class="mb-3">
                     <label for="phone" class="form-label">Nomor telepon</label>
-                    <input id="phone" name="phone" value="{{ old('phone') }}" placeholder="081234567890"
+                    <input id="phone" name="phone" value="{{ old('phone') }}" placeholder="081234567890" inputmode="tel" autocomplete="tel"
                            class="form-control @error('phone') is-invalid @enderror" required>
                     @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
@@ -44,13 +43,12 @@
                            class="form-control" required>
                 </div>
 
-                <button type="submit" class="btn btn-taxiol w-100 py-2">Daftar</button>
+                <button type="submit" class="btn btn-taxiol btn-lg w-100">Daftar</button>
             </form>
 
-            <p class="small text-center mt-3 mb-0">
+            <p class="small text-secondary text-center mt-4 mb-0">
                 Sudah punya akun? <a href="{{ route('login') }}">Masuk</a>
             </p>
         </div>
     </div>
-</div>
 @endsection

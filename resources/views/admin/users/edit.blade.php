@@ -8,9 +8,9 @@
     <div class="col-lg-4">
         <div class="taxiol-card p-4">
             <h2 class="h6 fw-bold mb-3">Data pengguna</h2>
-            <p class="mb-1"><span class="text-secondary">Nama:</span> {{ $user->name }}</p>
-            <p class="mb-1"><span class="text-secondary">Email:</span> {{ $user->email }}</p>
-            <p class="mb-0"><span class="text-secondary">Telepon:</span> {{ $user->phone ?? '—' }}</p>
+            <div class="detail-row"><span class="dt">Nama</span><span class="dd">{{ $user->name }}</span></div>
+            <div class="detail-row"><span class="dt">Email</span><span class="dd">{{ $user->email }}</span></div>
+            <div class="detail-row"><span class="dt">Telepon</span><span class="dd">{{ $user->phone ?? '—' }}</span></div>
         </div>
     </div>
 

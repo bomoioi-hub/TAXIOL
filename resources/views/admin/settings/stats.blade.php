@@ -8,13 +8,10 @@
     <div class="col-lg-5">
         <div class="taxiol-card p-4">
             <h2 class="h6 fw-bold mb-3">Yang tampil di landing page</h2>
-            <p class="mb-1"><span class="text-secondary">Total perjalanan:</span>
-                {{ $current['trips'] !== null ? number_format($current['trips'], 0, ',', '.') : 'Belum ada data' }}</p>
-            <p class="mb-1"><span class="text-secondary">Kepuasan pelanggan:</span>
-                {{ $current['satisfaction'] !== null ? number_format($current['satisfaction'], 1, ',', '.').'%' : 'Belum ada data' }}</p>
-            <p class="mb-1"><span class="text-secondary">Mitra driver terverifikasi:</span>
-                {{ $current['drivers'] !== null ? number_format($current['drivers'], 0, ',', '.') : 'Belum ada data' }}</p>
-            <p class="mb-0"><span class="text-secondary">Layanan operasional:</span> {{ $current['service_hours'] }}</p>
+            <div class="detail-row"><span class="dt">Total perjalanan</span><span class="dd">{{ $current['trips'] !== null ? number_format($current['trips'], 0, ',', '.') : 'Belum ada data' }}</span></div>
+            <div class="detail-row"><span class="dt">Kepuasan pelanggan</span><span class="dd">{{ $current['satisfaction'] !== null ? number_format($current['satisfaction'], 1, ',', '.').'%' : 'Belum ada data' }}</span></div>
+            <div class="detail-row"><span class="dt">Mitra driver terverifikasi</span><span class="dd">{{ $current['drivers'] !== null ? number_format($current['drivers'], 0, ',', '.') : 'Belum ada data' }}</span></div>
+            <div class="detail-row"><span class="dt">Layanan operasional</span><span class="dd">{{ $current['service_hours'] }}</span></div>
         </div>
     </div>
 

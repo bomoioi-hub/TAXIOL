@@ -3,22 +3,19 @@
 @section('title', 'Perjalanan')
 
 @section('content')
-<div class="container py-4" style="max-width: 680px;">
-    <h1 class="h4 fw-bold mb-3">Perjalanan {{ $booking->booking_code }}</h1>
+<div class="page-narrow">
+    <h1 class="page-title mb-4">Perjalanan {{ $booking->booking_code }}</h1>
 
-    @if (session('status'))
-        <div class="alert alert-success">{{ session('status') }}</div>
-    @endif
 
     @if ($errors->any())
         <div class="alert alert-danger">{{ $errors->first() }}</div>
     @endif
 
     <div class="taxiol-card p-4 mb-3">
-        <p class="mb-1"><span class="text-secondary">Status:</span> <strong>{{ $booking->status->label() }}</strong></p>
-        <p class="mb-1"><span class="text-secondary">Jemput:</span> {{ $booking->pickup_address }}</p>
-        <p class="mb-1"><span class="text-secondary">Tujuan:</span> {{ $booking->destination_address }}</p>
-        <p class="mb-0"><span class="text-secondary">Kategori:</span> {{ $booking->category->name }}</p>
+        <div class="detail-row"><span class="dt">Status</span><span class="dd"><strong>{{ $booking->status->label() }}</strong></span></div>
+        <div class="detail-row"><span class="dt">Jemput</span><span class="dd">{{ $booking->pickup_address }}</span></div>
+        <div class="detail-row"><span class="dt">Tujuan</span><span class="dd">{{ $booking->destination_address }}</span></div>
+        <div class="detail-row"><span class="dt">Kategori</span><span class="dd">{{ $booking->category->name }}</span></div>
     </div>
 
     @php($status = $booking->status->value)

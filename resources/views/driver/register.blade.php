@@ -3,12 +3,9 @@
 @section('title', 'Pendaftaran Pengemudi')
 
 @section('content')
-<div class="container py-4" style="max-width: 760px;">
-    <h1 class="h4 fw-bold mb-3">Pendaftaran pengemudi</h1>
+<div class="page-medium">
+    <h1 class="page-title mb-4">Pendaftaran pengemudi</h1>
 
-    @if (session('status'))
-        <div class="alert alert-success">{{ session('status') }}</div>
-    @endif
 
     @if ($errors->any())
         <div class="alert alert-danger">{{ $errors->first() }}</div>
@@ -59,7 +56,7 @@
         </form>
     @else
         <div class="taxiol-card p-4 mb-3">
-            <h2 class="h6 fw-bold mb-3">Dokumen yang harus diunggah</h2>
+            <h2 class="h6 mb-3">Dokumen yang harus diunggah</h2>
             <ul class="list-unstyled mb-0">
                 @foreach ($documentLabels as $type => $label)
                     <li class="mb-1">

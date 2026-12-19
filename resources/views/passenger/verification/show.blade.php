@@ -10,37 +10,34 @@
     $bothDone = $record?->isBothVerified() ?? false;
 @endphp
 
-<div class="container py-4" style="max-width: 680px;">
-    <h1 class="h4 fw-bold mb-1">Keamanan Perjalanan</h1>
-    <p class="text-secondary mb-3">Pesanan {{ $booking->booking_code }}</p>
+<div class="page-narrow">
+    <h1 class="page-title">Keamanan Perjalanan</h1>
+    <p class="page-sub">Pesanan {{ $booking->booking_code }}</p>
 
-    @if (session('status'))
-        <div class="alert alert-success">{{ session('status') }}</div>
-    @endif
 
     @if ($errors->any())
         <div class="alert alert-danger">{{ $errors->first() }}</div>
     @endif
 
     <div class="taxiol-card p-4 mb-3">
-        <h2 class="h6 fw-bold mb-3">Pengemudi Anda</h2>
+        <h2 class="h6 mb-3">Pengemudi Anda</h2>
 
         @if ($driver && $vehicle)
             @if ($hasVehiclePhoto)
                 <img src="{{ route('passenger.verification.photo', $booking) }}" alt="Foto kendaraan"
                      class="img-fluid rounded mb-3" style="max-height: 220px;">
             @endif
-            <p class="mb-1"><span class="text-secondary">Nama:</span> {{ $driver->user->name }}</p>
-            <p class="mb-1"><span class="text-secondary">Kendaraan:</span> {{ $vehicle->make }} {{ $vehicle->model }} ({{ $vehicle->color ?? 'warna tidak dicatat' }})</p>
-            <p class="mb-1"><span class="text-secondary">Nomor polisi:</span> <strong>{{ $vehicle->plate_number }}</strong></p>
-            <p class="mb-0"><span class="text-secondary">Kategori:</span> {{ $vehicle->category->name }}</p>
+            <div class="detail-row"><span class="dt">Nama</span><span class="dd">{{ $driver->user->name }}</span></div>
+            <div class="detail-row"><span class="dt">Kendaraan</span><span class="dd">{{ $vehicle->make }} {{ $vehicle->model }} ({{ $vehicle->color ?? 'warna tidak dicatat' }})</span></div>
+            <div class="detail-row"><span class="dt">Nomor polisi</span><span class="dd"><strong>{{ $vehicle->plate_number }}</strong></span></div>
+            <div class="detail-row"><span class="dt">Kategori</span><span class="dd">{{ $vehicle->category->name }}</span></div>
         @else
             <p class="small text-secondary mb-0">Pengemudi belum ditugaskan.</p>
         @endif
 
         <hr>
-        <p class="mb-1"><span class="text-secondary">Verifikasi pengemudi:</span> {{ $labels[$passengerStatus] ?? $passengerStatus }}</p>
-        <p class="mb-0"><span class="text-secondary">Verifikasi penumpang:</span> {{ $labels[$driverStatus] ?? $driverStatus }}</p>
+        <div class="detail-row"><span class="dt">Verifikasi pengemudi</span><span class="dd">{{ $labels[$passengerStatus] ?? $passengerStatus }}</span></div>
+        <div class="detail-row"><span class="dt">Verifikasi penumpang</span><span class="dd">{{ $labels[$driverStatus] ?? $driverStatus }}</span></div>
 
         @if ($bothDone)
             <div class="alert alert-success mt-3 mb-0">Kedua pihak sudah terverifikasi. Perjalanan siap dimulai.</div>
@@ -63,7 +60,7 @@
         <form method="POST" action="{{ route('passenger.verification.code', $booking) }}" class="taxiol-card p-4 mb-3">
             @csrf
             <p class="small text-secondary mb-2">Buat kode untuk diberikan kepada pengemudi saat tiba. Jeda antar pembuatan kode minimal 60 detik.</p>
-            <button type="submit" class="btn btn-outline-dark rounded-pill px-4">Buat kode verifikasi</button>
+            <button type="submit" class="btn btn-outline-dark px-4">Buat kode verifikasi</button>
         </form>
     @endif
 

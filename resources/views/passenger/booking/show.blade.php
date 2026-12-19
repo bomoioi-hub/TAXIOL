@@ -3,36 +3,44 @@
 @section('title', 'Detail Perjalanan')
 
 @section('content')
-<div class="container py-4" style="max-width: 680px;">
-    @if (session('status'))
-        <div class="alert alert-success">{{ session('status') }}</div>
-    @endif
+<div class="page-narrow">
 
     @if ($errors->any())
         <div class="alert alert-danger">{{ $errors->first() }}</div>
     @endif
 
-    <h1 class="h4 fw-bold mb-1">Pesanan {{ $booking->booking_code }}</h1>
-    <p class="mb-3">
-        <span id="status-label" class="badge {{ $booking->status->badgeClass() }}">{{ $booking->status->label() }}</span>
+    <p class="small text-secondary mb-1"><a href="{{ route('booking.history') }}" class="text-secondary text-decoration-none">Perjalanan saya</a> / <span class="num">{{ $booking->booking_code }}</span></p>
+    <h1 class="page-title mb-2">Detail perjalanan</h1>
+    <p class="mb-4">
+        <span id="status-label" class="status-line">
+            <span class="status-dot {{ $booking->status->isActive() ? 'is-live' : ($booking->status->value === 'completed' ? 'is-done' : 'is-off') }}" aria-hidden="true"></span>
+            {{ $booking->status->label() }}
+        </span>
     </p>
 
     <div class="taxiol-card p-4 mb-3">
-        <p class="mb-1"><span class="text-secondary">Jemput:</span> {{ $booking->pickup_address }}</p>
-        <p class="mb-1"><span class="text-secondary">Tujuan:</span> {{ $booking->destination_address }}</p>
-        <p class="mb-1"><span class="text-secondary">Kategori:</span> {{ $booking->category->name }}</p>
+        <ol class="route mb-4">
+            <li><span class="route-label">Jemput</span>{{ $booking->pickup_address }}</li>
+            <li><span class="route-label">Tujuan</span>{{ $booking->destination_address }}</li>
+        </ol>
+        <div class="detail-row"><span class="dt">Kategori</span><span class="dd">{{ $booking->category->name }}</span></div>
         @if ($booking->driver)
-            <p class="mb-1"><span class="text-secondary">Pengemudi:</span> {{ $booking->driver->name }}</p>
+            <div class="detail-row"><span class="dt">Pengemudi</span><span class="dd">{{ $booking->driver->name }}</span></div>
         @endif
-        <p class="mb-0"><span class="text-secondary">Tarif:</span>
-            <strong>{{ \App\Support\Rupiah::format($booking->final_fare ?? $booking->estimated_fare) }}</strong>
-            <span class="small text-secondary">{{ $booking->fare_source === 'actual' ? '(tarif akhir)' : '(estimasi)' }}</span>
-        </p>
+        <div class="meter mt-3">
+            <div>
+                <div class="meter-label">{{ $booking->fare_source === 'actual' ? 'Tarif akhir' : 'Estimasi tarif' }}</div>
+                <div class="meter-value">{{ \App\Support\Rupiah::format($booking->final_fare ?? $booking->estimated_fare) }}</div>
+            </div>
+            @if ($booking->fare_source !== 'actual')
+                <div class="meter-note">Tarif akhir mengikuti jarak perjalanan sebenarnya</div>
+            @endif
+        </div>
     </div>
 
     @if (in_array($booking->status->value, ['driver_accepted', 'driver_arriving'], true))
         <div class="taxiol-card p-4 mb-3">
-            <h2 class="h6 fw-bold mb-2">Keamanan Perjalanan</h2>
+            <h2 class="h6 mb-2">Keamanan Perjalanan</h2>
             <p class="small text-secondary mb-3">Cocokkan identitas pengemudi dan berikan kode verifikasi saat pengemudi tiba.</p>
             <a href="{{ route('passenger.verification.show', $booking) }}" class="btn btn-taxiol w-100 py-2">Buka keamanan perjalanan</a>
         </div>
@@ -41,13 +49,13 @@
     @if ($booking->passengerCanCancel())
         <form method="POST" action="{{ route('booking.cancel', $booking) }}" class="taxiol-card p-4">
             @csrf
-            <label for="reason" class="form-label fw-semibold">Alasan pembatalan (opsional)</label>
+            <label for="reason" class="form-label">Alasan pembatalan (opsional)</label>
             <input id="reason" name="reason" maxlength="255" class="form-control mb-3">
             <button type="submit" class="btn btn-outline-danger w-100">Batalkan pesanan</button>
         </form>
     @endif
 
-    <p class="small text-secondary mt-3">Status diperbarui otomatis setiap {{ config('taxiol.tracking.poll_seconds') }} detik.</p>
+    <p class="small text-secondary mt-3 text-center">Status diperbarui otomatis setiap {{ config('taxiol.tracking.poll_seconds') }} detik.</p>
 </div>
 
 <script>

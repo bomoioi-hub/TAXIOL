@@ -38,7 +38,7 @@
                                 </select>
                                 <textarea name="resolution_note" rows="2" class="form-control form-control-sm mb-1"
                                           placeholder="Catatan (wajib untuk selesai/ditutup)">{{ $complaint->resolution_note }}</textarea>
-                                <button type="submit" class="btn btn-sm btn-dark rounded-pill">Simpan</button>
+                                <button type="submit" class="btn btn-sm btn-dark">Simpan</button>
                             </form>
                         </td>
                     </tr>
@@ -52,5 +52,5 @@
     </div>
 </div>
 
-<div class="mt-3">{{ $complaints->links() }}</div>
+<div class="mt-3">{{ $complaints->links('pagination::bootstrap-5') }}</div>
 @endsection
