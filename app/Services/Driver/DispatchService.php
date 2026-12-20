@@ -17,6 +17,23 @@ class DispatchService
     public function __construct(private readonly BookingStatusService $statuses) {}
 
     /**
+     * Satu putaran dispatch lengkap. Dipanggil oleh perintah taxiol:dispatch (cron)
+     * atau oleh middleware RunDispatchOnRequest pada hosting tanpa cron.
+     *
+     * @return array{promoted: int, expired: int, cancelled: int, offered: int, pruned: int}
+     */
+    public function runCycle(): array
+    {
+        return [
+            'promoted' => $this->promoteScheduled(),
+            'expired' => $this->expireStale(),
+            'cancelled' => $this->cancelTimedOut(),
+            'offered' => $this->dispatchWaiting(),
+            'pruned' => $this->pruneLocations(),
+        ];
+    }
+
+    /**
      * Menyimpan lokasi terbaru pengemudi (dipanggil dari aplikasi pengemudi).
      */
     public function recordLocation(Driver $driver, float $lat, float $lng): void

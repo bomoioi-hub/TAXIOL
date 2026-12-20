@@ -13,13 +13,9 @@ class DispatchBookings extends Command
 
     public function handle(DispatchService $dispatch): int
     {
-        $promoted = $dispatch->promoteScheduled();
-        $expired = $dispatch->expireStale();
-        $cancelled = $dispatch->cancelTimedOut();
-        $offered = $dispatch->dispatchWaiting();
-        $pruned = $dispatch->pruneLocations();
+        $r = $dispatch->runCycle();
 
-        $this->info("Terjadwal dimulai: {$promoted}, tawaran kedaluwarsa: {$expired}, dibatalkan: {$cancelled}, tawaran baru: {$offered}, lokasi dihapus: {$pruned}.");
+        $this->info("Terjadwal dimulai: {$r['promoted']}, tawaran kedaluwarsa: {$r['expired']}, dibatalkan: {$r['cancelled']}, tawaran baru: {$r['offered']}, lokasi dihapus: {$r['pruned']}.");
 
         return self::SUCCESS;
     }

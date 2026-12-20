@@ -42,6 +42,10 @@ return [
     ],
 
     'dispatch' => [
+        // Hosting tanpa cron (mis. InfinityFree): jalankan satu putaran dispatch setelah
+        // request web, paling sering sekali per 'web_trigger_seconds'.
+        'web_trigger' => (bool) env('TAXIOL_WEB_DISPATCH', false),
+        'web_trigger_seconds' => (int) env('TAXIOL_WEB_DISPATCH_SECONDS', 30),
         'offer_seconds' => 60,
         'radius_km' => 5,
         'timeout_minutes' => 10,

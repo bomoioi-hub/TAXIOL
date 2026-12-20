@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
+use Throwable;
 
 class RegisterController extends Controller
 {
@@ -39,9 +40,19 @@ class RegisterController extends Controller
             'is_active' => true,
         ]);
 
-        event(new Registered($user));
-
         Auth::login($user);
+
+        // Akun sudah tersimpan. Gagal mengirim email verifikasi (mis. SMTP bermasalah)
+        // tidak boleh berubah menjadi halaman error; pengguna bisa meminta kirim ulang.
+        try {
+            event(new Registered($user));
+        } catch (Throwable $e) {
+            report($e);
+
+            return redirect()
+                ->route('verification.notice')
+                ->with('status', 'Akun dibuat, tetapi email verifikasi belum terkirim. Coba kirim ulang beberapa saat lagi.');
+        }
 
         return redirect()->route('verification.notice');
     }

@@ -8,6 +8,7 @@ use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Throwable;
 
 class VerificationController extends Controller
 {
@@ -36,7 +37,13 @@ class VerificationController extends Controller
             return redirect()->route('dashboard');
         }
 
-        $request->user()->sendEmailVerificationNotification();
+        try {
+            $request->user()->sendEmailVerificationNotification();
+        } catch (Throwable $e) {
+            report($e);
+
+            return back()->with('status', 'Email verifikasi belum dapat dikirim. Coba lagi beberapa saat lagi atau hubungi administrator.');
+        }
 
         return back()->with('status', 'Tautan verifikasi baru telah dikirim.');
     }
